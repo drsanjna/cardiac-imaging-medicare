@@ -110,7 +110,8 @@ FIGURES = [
     dict(stem=f'figure{RANKED_FIG_NUM}_cta_state_ranked_change', label=f'Figure {RANKED_FIG_NUM}', section='Main text',
          title=f'States ranked by change in CTA rate, {B}→{E}',
          caption=f'Each state\'s change in CTA services per 1,000 FFS beneficiaries, {B}→{E}, largest at the top, '
-                 f'labelled with the {B} → {E} rates; dashed line = median state change. Box: median, IQR and '
+                 f'labelled with the {B} → {E} rates. Dashed line = the median of the 51 absolute differences ({E} minus {B} rate '
+                 'per 1,000; each state counts once, so it is not the change in the median rate). Box: median, IQR and '
                  'P90/P10 ratio of the state rates in each year.', **_src('ranked')),
     dict(stem=f'figure{RATE_TRENDS_FIG_NUM}_cta_tavr_cacs_rates', label=f'Figure {RATE_TRENDS_FIG_NUM}', section='Main text',
          title='Cardiac CTA, TAVR, paid calcium-score claims and structural cardiac CT: national rates by year',
