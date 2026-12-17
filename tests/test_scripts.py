@@ -77,7 +77,7 @@ def test_consolidate_hypotheses(tmp_path, monkeypatch):
     conv_dir.mkdir()
     tx_dir.mkdir()
     (conv_dir / 'c1.json').write_text(json.dumps(dict(
-        id='c1', run_id='r1', stem='figure2_market_share', label='Figure 2', title='Market share', started='2026-10-21T09:00:00',
+        id='c1', run_id='r1', stem='figure10_market_share', label='Figure 10', title='Market share', started='2026-10-21T09:00:00',
         backend='api', outcome='supported', outcome_note='rural gap persists',
         messages=[dict(role='user', text='Office-based CTA explains the urban growth ghp_FAKEFAKEFAKE'),
                   dict(role='assistant', text='The office share rose in urban segments.')])))

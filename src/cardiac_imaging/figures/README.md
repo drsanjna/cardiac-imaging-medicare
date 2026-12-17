@@ -78,12 +78,12 @@ flowchart LR
 | [`change.py`](change.py) | Figure S5: partial-regression plot of the change-on-change count model, base year → end year. |
 | [`choropleths.py`](choropleths.py) | Figures 3–7, 10–12: state choropleths per modality and comparator procedure (base year / end year / change), plus an end-year panel. |
 | [`decomposition.py`](decomposition.py) | Figure 1: volume vs FFS enrollment vs utilization rate, 3 metrics × 5 imaging modalities + resting TTE (+ comparators when on). |
-| [`density.py`](density.py) | Figures S1, S3, S4: state CTA rate vs physician density with unadjusted/adjusted NB fits and inline IRRs. |
+| [`density.py`](density.py) | Figures S1, S2, S3: state CTA rate vs physician density with unadjusted/adjusted NB fits and inline IRRs. |
 | [`export.py`](export.py) | Save figures to OUTPUT_DIR as PNG (300 DPI) + LZW TIFF in tiff/, and display them only inside notebooks. |
-| [`forest.py`](forest.py) | Figure S2: density IRRs before/after adjustment by specialty. |
-| [`market_share.py`](market_share.py) | Figure 2: relative distribution of the five modalities by rural/urban × office/facility, with CTA/CMR/PET zoom insets. |
+| [`forest.py`](forest.py) | Figure S4: density IRRs before/after adjustment by specialty. |
+| [`market_share.py`](market_share.py) | Market-share figure (number = style.MARKET_SHARE_FIG_NUM, the last main-text figure): relative distribution of the five modalities by rural/urban × office/facility, with CTA/CMR/PET zoom insets. |
 | [`ranked_change.py`](ranked_change.py) | Ranked CTA-change figure (number = style.RANKED_FIG_NUM): every state by its change in CTA rate per 1,000, base → end year. |
-| [`rate_trends.py`](rate_trends.py) | Figure 8 (cardiac CTA, TAVR procedures, CACS, structural CT) and Figure 10 (invasive FFR, FFR-CT): national rate per |
+| [`rate_trends.py`](rate_trends.py) | Rate-trend figures (style.RATE_TRENDS_FIG_NUM: cardiac CTA, TAVR procedures, CACS, structural CT; style.FFR_FIG_NUM: invasive FFR, FFR-CT): national rate per |
 
 ## Functions
 
@@ -98,10 +98,10 @@ Every function and class in this directory, including internal helpers.
 
 **`choropleths.py`**
 - `map_stem(proc, fig_num)` — File stem of a state-map figure, e.g. figure4_spect_state_maps.
-- `plot_state_maps(state_rates_2018, state_rates_2023, delta_df)` — One 3-panel map figure per modality, numbered 3–7 in PROC_ORDER.
+- `plot_state_maps(state_rates_2018, state_rates_2023, delta_df)` — One 3-panel map figure per modality, numbered from style.MAP_FIG_START (2–6) in PROC_ORDER.
 - `plot_comparator_state_maps(label, fig_num, note, state_rates_2018, state_rates_2023, delta_df)` — A comparator's state map (Figures 10–12), same layout as Figures 3–7; a state with no rows in a year is grey.
 - `plot_one_state_map(proc, fig_num, state_rates_2018, state_rates_2023, delta_df, note, grey_all_missing)` — Draw and save one 3-panel (base year / end year / change) state map for `proc`.
-- `plot_all_modalities_panel(state_rates_2023)` — Unnumbered composite of end-year state rates for all five modalities (optional Central Illustration).
+- `plot_all_modalities_panel(state_rates_2023)` — Figure S6: composite of end-year state rates for all five modalities (one panel per modality).
 
 **`decomposition.py`**
 - `plot_figure1(decomp_df)` — Draw and save Figure 1 (volume, FFS enrollment and rate per column of FIG1_ORDER present in decomp_df, 3 × n).
@@ -121,14 +121,14 @@ Every function and class in this directory, including internal helpers.
 - `plot_forest(rows)` — rows: [(label, share_note, result_dict(irr_un, irr_adj, n_physicians), color), ...].
 
 **`market_share.py`**
-- `plot_figure2(market_data)` — Draw and save Figure 2 (stacked market share per setting with advanced-modality insets).
+- `plot_figure2(market_data)` — Draw and save the market-share figure (stacked share per setting with advanced-modality insets).
 
 **`ranked_change.py`**
 - `plot_ranked_state_change(deltas, dispersion, end_year, base_year, proc, fname)` — Horizontal lollipop chart: states on the y-axis sorted by Δ rate, Δ rate per 1,000 on the x-axis.
 
 **`rate_trends.py`**
 - `plot_rate_trends(decomp_df, procs, fname, fig_num, title, ylabel, note, legend_loc)` — One line per procedure: rate per 1,000 FFS beneficiaries (y) by year (x), end-of-line labels with the last value.
-- `plot_ffr_trends(decomp_df)` — Figure 10: invasive FFR (93571) and FFR-CT (0501T/0504T, 75580) national rates per 1,000 FFS by year.
+- `plot_ffr_trends(decomp_df)` — FFR figure (style.FFR_FIG_NUM): invasive FFR (93571) and FFR-CT (0501T/0504T, 75580) national rates per 1,000 FFS by year.
 
 ## Notes
 

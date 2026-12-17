@@ -169,7 +169,7 @@ TTE_LABEL = 'Resting TTE'
 TTE_CODES = ('93303', '93304', '93305', '93306', '93307', '93308')
 FIG1_CONTEXT = {TTE_LABEL: TTE_CODES}   # the leftmost Figure 1 column(s), before the five modalities
 
-# NATIONAL-RATE CONTEXT SERIES (Figure 8 and Figure S6) — national rates only, never in the imaging totals, Table 1,
+# NATIONAL-RATE CONTEXT SERIES (the CTA/TAVR/CACS and FFR rate-trend figures) — national rates only, never in the imaging totals, Table 1,
 # the market-share figure or the comparator maps. Added by the user 2026-11-11.
 #   TAVR procedures: CMS requires a heart team, and both the interventional cardiologist and the cardiac surgeon bill
 #   the same TAVR code (modifier 62). Cardiology and cardiac/thoracic surgery each bill ~49% of TAVR services in every
@@ -188,7 +188,7 @@ FFR_CODES = ('93571',)
 FFRCT_LABEL = 'FFR-CT'
 FFRCT_CODES = ('0501T', '0504T', '75580')
 RATE_TREND_PROCS = {TAVR_LABEL: TAVR_CODES, CACS_LABEL: CACS_CODES, CARDIAC_CT_LABEL: CARDIAC_CT_CODES}   # Figure 8, with CTA
-FFR_PROCS = {FFR_LABEL: FFR_CODES, FFRCT_LABEL: FFRCT_CODES}                                             # Figure S6
+FFR_PROCS = {FFR_LABEL: FFR_CODES, FFRCT_LABEL: FFRCT_CODES}                                             # FFR figure (style.FFR_FIG_NUM)
 SERVICES_PER_PROCEDURE = {TAVR_LABEL: TAVR_SERVICES_PER_PROCEDURE}   # everything else: 1 service = 1 procedure
 
 # ==========================================================================

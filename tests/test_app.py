@@ -7,8 +7,9 @@ import urllib.request
 
 import pytest
 
-from cardiac_imaging import config
+from cardiac_imaging import config, style
 from cardiac_imaging.app import chat, server
+from cardiac_imaging.figures.market_share import MARKET_SHARE_STEM
 
 
 @pytest.fixture
@@ -57,12 +58,12 @@ class EchoBackend:
 
 def test_conversation_flow_and_outcome(run_copy):
     """Messages are saved; follow-ups append to the same conversation; outcomes are validated and stored."""
-    conv = chat.send(run_copy, 'figure2_market_share', 'Office imaging drives CTA growth', engine=EchoBackend())
+    conv = chat.send(run_copy, MARKET_SHARE_STEM, 'Office imaging drives CTA growth', engine=EchoBackend())
     assert [m['role'] for m in conv['messages']] == ['user', 'assistant']
-    assert conv['messages'][1]['text'] == '[Figure 2] Office imaging drives CTA growth'
-    conv = chat.send(run_copy, 'figure2_market_share', 'What about rural?', conv['id'], engine=EchoBackend())
+    assert conv['messages'][1]['text'] == f'[Figure {style.MARKET_SHARE_FIG_NUM}] Office imaging drives CTA growth'
+    conv = chat.send(run_copy, MARKET_SHARE_STEM, 'What about rural?', conv['id'], engine=EchoBackend())
     assert len(conv['messages']) == 4
-    assert chat.list_conversations(run_copy, 'figure2_market_share')[0]['id'] == conv['id']
+    assert chat.list_conversations(run_copy, MARKET_SHARE_STEM)[0]['id'] == conv['id']
     assert chat.set_outcome(conv['id'], 'supported', 'clear trend')['outcome'] == 'supported'
     with pytest.raises(ValueError):
         chat.set_outcome(conv['id'], 'maybe')
@@ -86,7 +87,7 @@ def test_backend_errors_are_shown_not_raised(run_copy):
 def test_handoff_backend_gives_full_prompt(run_copy, monkeypatch):
     """Without a model, the reply is a ready-made prompt containing the code and the hypothesis, plus setup steps."""
     monkeypatch.setattr(chat, 'claude_binary', lambda: None)
-    conv = chat.send(run_copy, 'figureS2_density_irr_forest', 'Cardiologist IRR is confounded by urbanicity',
+    conv = chat.send(run_copy, 'figureS4_density_irr_forest', 'Cardiologist IRR is confounded by urbanicity',
                      engine=chat.HandoffBackend())
     text = conv['messages'][-1]['text']
     assert 'def plot_forest' in text and 'confounded by urbanicity' in text and 'brew install' in text

@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from .. import config
-from ..style import CHORO_FONT, DELTA_SCALE, PROC_ORDER, PURPLE_SCALE, display_label
+from ..style import CHORO_FONT, DELTA_SCALE, PROC_ORDER, PURPLE_SCALE, display_label, COMPARATOR_MAP_FIG_START, MAP_FIG_START
 from .export import save_plotly
 
 _GEOS = dict(scope='usa', projection_type='albers usa',
@@ -15,15 +15,17 @@ _GEOS = dict(scope='usa', projection_type='albers usa',
 
 NO_DATA_GREY = '#9e9e9e'
 
-# Comparator maps, numbered after the imaging figures (3–9): (label, figure number, footnote).
-COMPARATOR_MAPS = [
-    (config.ICA_LABEL, 10, 'ICA = diagnostic catheterization with coronary angiography, CPT 93454–93461.'),
-    (config.TAVR_LABEL, 11, 'TAVR = transcatheter aortic valve replacement, CPT 33361–33366. Usually billed by two '
-                            'co-surgeons, so services ≈ 2 × procedures.'),
-    (config.CACS_LABEL, 12, 'CACS = coronary artery calcium score, CPT 75571.'),
+# Comparator maps, numbered right after the modality maps (style.COMPARATOR_MAP_FIG_START): (label, figure number, footnote).
+_COMPARATOR_NOTES = [
+    (config.ICA_LABEL, 'ICA = diagnostic catheterization with coronary angiography, CPT 93454–93461.'),
+    (config.TAVR_LABEL, 'TAVR = transcatheter aortic valve replacement, CPT 33361–33366. Usually billed by two '
+                        'co-surgeons, so services ≈ 2 × procedures.'),
+    (config.CACS_LABEL, 'CACS = coronary artery calcium score, CPT 75571.'),
 ]
-COMPARATOR_MAPS = [m for m in COMPARATOR_MAPS if m[0] in config.COMPARATORS]   # empty when switched off
+COMPARATOR_MAPS = [(label, COMPARATOR_MAP_FIG_START + i, note)
+                   for i, (label, note) in enumerate(n for n in _COMPARATOR_NOTES if n[0] in config.COMPARATORS)]   # empty when off
 ALL_STATES = sorted(config.STATE_ABBR_MAP.values())   # 50 states + DC
+PANEL_STEM = f'figureS6_panel_all_modalities_{config.END_YEAR}'   # Figure S6
 
 
 def map_stem(proc, fig_num):
@@ -32,9 +34,9 @@ def map_stem(proc, fig_num):
 
 
 def plot_state_maps(state_rates_2018, state_rates_2023, delta_df):
-    """One 3-panel map figure per modality, numbered 3–7 in PROC_ORDER."""
+    """One 3-panel map figure per modality, numbered from style.MAP_FIG_START (2–6) in PROC_ORDER."""
     for idx, proc in enumerate(PROC_ORDER):
-        plot_one_state_map(proc, idx + 3, state_rates_2018, state_rates_2023, delta_df)
+        plot_one_state_map(proc, MAP_FIG_START + idx, state_rates_2018, state_rates_2023, delta_df)
 
 
 def plot_comparator_state_maps(label, fig_num, note, state_rates_2018, state_rates_2023, delta_df):
@@ -132,7 +134,7 @@ def plot_one_state_map(proc, fig_num, state_rates_2018, state_rates_2023, delta_
 
 
 def plot_all_modalities_panel(state_rates_2023):
-    """Unnumbered composite of end-year state rates for all five modalities (optional Central Illustration)."""
+    """Figure S6: composite of end-year state rates for all five modalities (one panel per modality)."""
     fig_panel = make_subplots(
         rows=2, cols=3,
         specs=[[{'type': 'choropleth'}] * 3, [{'type': 'choropleth'}] * 2 + [None]],
@@ -155,11 +157,11 @@ def plot_all_modalities_panel(state_rates_2023):
     fig_panel.update_geos(**_GEOS)
     fig_panel.update_annotations(font=dict(size=18))
     fig_panel.update_layout(
-        title=dict(text=f'<b>Cardiac Imaging Rates by State ({config.END_YEAR}) — All Modalities</b>'
+        title=dict(text=f'<b>Supplemental Figure S6. Cardiac Imaging Rates by State ({config.END_YEAR}) — All Modalities</b>'
                         '<br><span style="font-size:13px">Purple scale: darker = higher rate. '
                         'Scales differ by modality.</span>',
                    font=dict(size=20), x=0.5, xanchor='center'),
         height=720, width=1400, paper_bgcolor='white',
         margin=dict(l=10, r=10, t=100, b=20),
     )
-    save_plotly(fig_panel, f'figure_panel_all_modalities_{config.END_YEAR}.png', width=1400, height=720)
+    save_plotly(fig_panel, f'{PANEL_STEM}.png', width=1400, height=720)

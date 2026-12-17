@@ -96,14 +96,14 @@ Every function and class in this directory, including internal helpers.
 - `step_connect(ctx)` — Open the read-only database, check required tables, and record claim rows per year.
 - `step_load_claims(ctx)` — Verify specialty strings, load cardiac claim detail, and build segment aggregates + national trend.
 - `step_figure1(ctx)` — Figure 1 and the BASE_YEAR → END_YEAR change summary.
-- `step_rate_trends(ctx)` — Figure 8 (CTA, TAVR procedures, CACS, structural CT) and Figure 10 (invasive FFR, FFR-CT): national rates per
-- `step_figure2(ctx)` — Figure 2 and the national market share table.
-- `step_state_maps(ctx)` — State rates for BASE_YEAR and END_YEAR, Figures 3–7, the all-modality panel and Figure 13 (ranked CTA change).
-- `step_comparator_maps(ctx)` — Figures 10–12: state rates for BASE_YEAR and END_YEAR and the change, for each comparator procedure (ICA, TAVR, CACS).
+- `step_rate_trends(ctx)` — The rate-trend figures (CTA, TAVR procedures, CACS, structural CT; then invasive FFR, FFR-CT): national rates per
+- `step_figure2(ctx)` — The market-share figure (last main-text figure) and the national market share table.
+- `step_state_maps(ctx)` — State rates for BASE_YEAR and END_YEAR, the modality maps (Figures 2–6), the ranked CTA-change figure and the S6 panel.
+- `step_comparator_maps(ctx)` — Comparator state maps (numbered after the modality maps): BASE_YEAR, END_YEAR and change for ICA, TAVR and CACS.
 - `step_state_table(ctx)` — Print and save the END_YEAR state rate table.
 - `step_density_models(ctx)` — Fit the CTA density NB models (all, radiology, cardiology); Figures S1, S3, S4; headline IRRs.
 - `step_workforce_sensitivity(ctx)` — Sensitivity (post hoc, reviewer R2): the S1/S3/S4 models with all radiologists/cardiologists as exposure (tables only).
-- `step_table1_forest(ctx)` — Table 1 (specialty shares by modality) and the Figure S2 forest plot.
+- `step_table1_forest(ctx)` — Table 1 (specialty shares by modality) and the Figure S4 forest plot.
 - `run_all(con, database, report_errors, record, label)` — Run every step in order; on failure, report it (log file + optional GitHub issue) and re-raise.
 - `main()` — Command-line entry point: parse options and run the pipeline.
 

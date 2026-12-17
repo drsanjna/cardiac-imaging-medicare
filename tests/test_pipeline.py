@@ -23,7 +23,7 @@ def test_run_produces_every_catalogued_figure(pipeline_run):
     produced = {p.stem for p in figs.glob('*.png')}
     assert produced == {f['stem'] for f in FIGURES}
     assert {p.stem for p in (figs / 'thumbs').glob('*.png')} == produced
-    assert (figs / 'interactive' / 'figure5_cardiac_cta_state_maps.html').exists()
+    assert (figs / 'interactive' / 'figure4_cardiac_cta_state_maps.html').exists()
 
 
 def test_run_saves_tables_and_records(pipeline_run):
@@ -118,5 +118,6 @@ def test_tiffs_when_enabled(synthetic_db, stub_plotly, monkeypatch):
     monkeypatch.setattr(config, 'TIFF_PANEL_DPI', 100)
     pipeline.run_all(database=str(synthetic_db), record=False)
     tiffs = {p.stem for p in (config.OUTPUT_DIR / 'tiff').glob('*.tiff')}
-    assert {'figure1_decomposition', 'figureS2_density_irr_forest', 'figure3_stress_echo_state_maps', 'figure8_cta_tavr_cacs_rates',
-            f'figure{style.FFR_FIG_NUM}_ffr_ffrct_rates'} <= tiffs
+    assert {'figure1_decomposition', 'figureS4_density_irr_forest', 'figure2_stress_echo_state_maps',
+            f'figure{style.RATE_TRENDS_FIG_NUM}_cta_tavr_cacs_rates', f'figure{style.FFR_FIG_NUM}_ffr_ffrct_rates',
+            f'figure{style.MARKET_SHARE_FIG_NUM}_market_share'} <= tiffs

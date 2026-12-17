@@ -28,9 +28,16 @@ PROC_COLORS = [COLOR_ECHO, COLOR_SPECT, COLOR_CTA, COLOR_MRI, COLOR_PET]
 DISPLAY_LABELS = {'Cardiac MRI': 'Cardiac MRI (stress CMR included)'}
 # Figure 1 adds the comparator procedures (config.COMPARATORS, empty when switched off) after the imaging modalities.
 FIG1_ORDER  = list(config.FIG1_CONTEXT) + PROC_ORDER + list(config.COMPARATORS)   # resting TTE first (user 2026-12-17), five modalities, comparators
-# Figure 8 = CTA/TAVR/CACS rate trends; the ranked CTA-change figure is Figure 9, or 13 after the comparator maps (10–12).
-RANKED_FIG_NUM = 13 if config.COMPARATORS else 9
-FFR_FIG_NUM = RANKED_FIG_NUM + 1      # invasive FFR / FFR-CT rates: Figure 10 (14 when the comparator maps are on)
+# Figure numbers (order set by the user 2026-12-17): 1 volume / enrollment / rate; 2–6 the five modality state maps;
+# comparator maps (only when switched on) right after them; then the states ranked by Δ CTA, the CTA / TAVR / CACS rate
+# trends, the invasive-FFR / FFR-CT rates, and last the market-share figure. Supplement: S1 all-provider density,
+# S2 radiologist density, S3 cardiologist density, S4 forest plot, S5 partial regression, S6 all-modality state panel.
+MAP_FIG_START = 2
+COMPARATOR_MAP_FIG_START = MAP_FIG_START + len(PROC_ORDER)             # 7, used only when the comparators are on
+RANKED_FIG_NUM = COMPARATOR_MAP_FIG_START + len(config.COMPARATORS)    # 7 (10 with the three comparator maps)
+RATE_TRENDS_FIG_NUM = RANKED_FIG_NUM + 1                                # 8: CTA, TAVR, CACS, structural CT
+FFR_FIG_NUM = RATE_TRENDS_FIG_NUM + 1                                   # 9: invasive FFR / FFR-CT
+MARKET_SHARE_FIG_NUM = FFR_FIG_NUM + 1                                  # 10: modality share by setting (last)
 
 
 def display_label(proc):

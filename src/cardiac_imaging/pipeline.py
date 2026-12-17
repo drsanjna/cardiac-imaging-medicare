@@ -17,27 +17,27 @@ from .reporting import run_store
 
 MANIFEST = """
 MAIN TEXT
-  Figure 1:  Volume / enrollment / rate decomposition (5 modalities × 3 metrics{comp})
-  Figure 2:  Relative distribution of the five modalities by setting — stacked area with CTA/CMR/PET zoom insets
-  Figure 3:  Stress echo — state rates, {b} / {e} / change
-  Figure 4:  SPECT MPI   — state rates, {b} / {e} / change
-  Figure 5:  Cardiac CTA — state rates, {b} / {e} / change
-  Figure 6:  Cardiac MRI (stress CMR included) — state rates, {b} / {e} / change
-  Figure 7:  Cardiac PET — state rates, {b} / {e} / change
-  Figure 8:  Cardiac CTA, TAVR procedures (services ÷ 2), CACS and structural cardiac CT (75572) — national rate per 1,000 FFS by year
-  Figures 10–12 (ICA, TAVR, CACS state maps): {compmaps}
+  Figure 1:  Volume / FFS enrollment / rate trends (resting TTE context column + 5 modalities × 3 metrics{comp})
+  Figure 2:  Stress echo — state rates, {b} / {e} / change
+  Figure 3:  SPECT MPI   — state rates, {b} / {e} / change
+  Figure 4:  Cardiac CTA — state rates, {b} / {e} / change
+  Figure 5:  Cardiac MRI (stress CMR included) — state rates, {b} / {e} / change
+  Figure 6:  Cardiac PET — state rates, {b} / {e} / change
+  Comparator state maps (ICA, TAVR, CACS), numbered after the modality maps: {compmaps}
   Figure {rk}: States ranked by change in CTA rate, {b}→{e}, with median / IQR / P90:P10 of state rates
+  Figure {rt}: Cardiac CTA, TAVR procedures (services ÷ 2), CACS and structural cardiac CT (75572) — national rate per 1,000 FFS by year
   Figure {ffr}: Invasive FFR (93571) and FFR-CT (0501T/0504T, 75580) — national rate per 1,000 FFS by year
-  (unnumbered composite: all-modality {e} state panel)
+  Figure {ms}: Relative distribution of the five modalities by setting — stacked area with CTA/CMR/PET zoom insets
 
 SUPPLEMENT
   Figure S1: All-provider density vs CTA rate — multivariable NB
              (single panel + inline unadjusted/adjusted IRR, CI, p)
-  Figure S2: Combined forest plot — density IRRs before/after adjustment
-  Figure S3: Radiologist density vs CTA rate — multivariable NB (same layout as S1)
-  Figure S4: Cardiologist density vs CTA rate — multivariable NB (same layout as S1)
+  Figure S2: Radiologist density vs CTA rate — multivariable NB (same layout as S1)
+  Figure S3: Cardiologist density vs CTA rate — multivariable NB (same layout as S1)
+  Figure S4: Combined forest plot — density IRRs before/after adjustment
   (whole-workforce density models stay as tables only: density_sensitivity_workforce, workforce_density_by_year)
   Figure S5: Partial-regression plot, Δlog CTA ~ Δlog radiologists+cardiologists + Δlog FFS, {b}→{e}
+  Figure S6: All-modality {e} state-rate panel
 
 OUTPUT FORMATS
   Every matplotlib figure: .png (300 DPI working copy) + .tiff (LZW-compressed;
@@ -96,9 +96,9 @@ def step_figure1(ctx):
 
 
 def step_rate_trends(ctx):
-    """Figure 8 (CTA, TAVR procedures, CACS, structural CT) and Figure 10 (invasive FFR, FFR-CT): national rates per
+    """The rate-trend figures (CTA, TAVR procedures, CACS, structural CT; then invasive FFR, FFR-CT): national rates per
     1,000 FFS by year. The context series are loaded here even when the comparators are off; TAVR services ÷ 2."""
-    print(f"Building Figure 8 (CTA / TAVR / CACS / structural CT) and Figure {style.FFR_FIG_NUM} (FFR / FFR-CT) rate trends...")
+    print(f"Building Figure {style.RATE_TRENDS_FIG_NUM} (CTA / TAVR / CACS / structural CT) and Figure {style.FFR_FIG_NUM} (FFR / FFR-CT) rate trends...")
     con = ctx['con']
     extra = {**config.RATE_TREND_PROCS, **config.FFR_PROCS}
     comp = claims.load_comparators(con, extra)
@@ -112,23 +112,23 @@ def step_rate_trends(ctx):
     ctx['tables']['cta_tavr_cacs_rates'] = fig8.set_index(['procedure_category', 'year'])
     ctx['tables']['ffr_rates'] = ffr.set_index(['procedure_category', 'year'])
     ctx['tables']['tavr_cosurgeon_check'] = claims.tavr_cosurgeon_split(con).set_index('year')
-    print(f"Figures 8 and {style.FFR_FIG_NUM} complete.\n")
+    print(f"Figures {style.RATE_TRENDS_FIG_NUM} and {style.FFR_FIG_NUM} complete.\n")
 
 
 def step_figure2(ctx):
-    """Figure 2 and the national market share table."""
-    print("Building Figure 2: Market Share...")
+    """The market-share figure (last main-text figure) and the national market share table."""
+    print(f"Building Figure {style.MARKET_SHARE_FIG_NUM}: Market Share...")
     market_share.plot_figure2(rates.market_share_by_segment(ctx['df_agg']))
     nat_pct = rates.national_market_share(ctx['trend'])
     print("National Market Share (%):")
     print(nat_pct.round(3).to_string())
     ctx['tables']['national_market_share'] = nat_pct
-    print("Figure 2 complete.\n")
+    print(f"Figure {style.MARKET_SHARE_FIG_NUM} complete.\n")
 
 
 def step_state_maps(ctx):
-    """State rates for BASE_YEAR and END_YEAR, Figures 3–7, the all-modality panel and Figure 13 (ranked CTA change)."""
-    print("Building Figures 3–7: State Choropleth Heatmaps...")
+    """State rates for BASE_YEAR and END_YEAR, the modality maps (Figures 2–6), the ranked CTA-change figure and the S6 panel."""
+    print("Building Figures 2–6: State Choropleth Heatmaps...")
     con, df = ctx['con'], ctx['df_detail']
     ctx['state_ffs_end'] = enrollment.load_state_ffs(con, config.END_YEAR)
     ctx['state_ffs_base'] = enrollment.load_state_ffs(con, config.BASE_YEAR)
@@ -144,11 +144,11 @@ def step_state_maps(ctx):
     disp = rates.state_rate_dispersion(deltas)
     ctx['tables']['state_rate_dispersion'] = disp
     ranked_change.plot_ranked_state_change(deltas, disp, config.END_YEAR, config.BASE_YEAR)
-    print("Figures 3–7 complete.\n")
+    print(f"Figures 2–6, {style.RANKED_FIG_NUM} and S6 complete.\n")
 
 
 def step_comparator_maps(ctx):
-    """Figures 10–12: state rates for BASE_YEAR and END_YEAR and the change, for each comparator procedure (ICA, TAVR, CACS)."""
+    """Comparator state maps (numbered after the modality maps): BASE_YEAR, END_YEAR and change for ICA, TAVR and CACS."""
     comp = ctx['df_comp']
     if not choropleths.COMPARATOR_MAPS:
         print("Comparator maps skipped (config.INCLUDE_COMPARATORS is off).\n")
@@ -163,7 +163,7 @@ def step_comparator_maps(ctx):
         key = {config.ICA_LABEL: 'ica', config.TAVR_LABEL: 'tavr', config.CACS_LABEL: 'cacs'}[label]
         ctx['tables'][f'{key}_state_rates'] = (deltas.set_index('state').drop(columns='procedure_category')
                                                .sort_values(f'rate_per_1000_{config.END_YEAR}', ascending=False))
-    print("Figures 10–12 complete.\n")
+    print("Comparator maps complete.\n")
 
 def step_state_table(ctx):
     """Print and save the END_YEAR state rate table."""
@@ -190,11 +190,11 @@ def step_density_models(ctx):
          f'Supplemental Figure S1. All-Provider Density vs CTA Rate — Multivariable NB (age + %female), {config.END_YEAR}',
          style.PURPLE, 'figureS1_nb_all_density'),
         ('rad', 'rad_npis_per_100k', 'Radiologist NPIs per 100,000 FFS Beneficiaries',
-         f'Supplemental Figure S3. Radiologist Density vs CTA Rate — Multivariable NB, {config.END_YEAR}',
-         style.BLUE, 'figureS3_nb_rad_density'),
+         f'Supplemental Figure S2. Radiologist Density vs CTA Rate — Multivariable NB, {config.END_YEAR}',
+         style.BLUE, 'figureS2_nb_rad_density'),
         ('card', 'card_npis_per_100k', 'Cardiologist NPIs per 100,000 FFS Beneficiaries',
-         f'Supplemental Figure S4. Cardiologist Density vs CTA Rate — Multivariable NB, {config.END_YEAR}',
-         style.CARD_RED, 'figureS4_nb_card_density'),
+         f'Supplemental Figure S3. Cardiologist Density vs CTA Rate — Multivariable NB, {config.END_YEAR}',
+         style.CARD_RED, 'figureS3_nb_card_density'),
     ]
     ctx['nb_results'] = {}
     for key, col, label, title, color, fname in specs:
@@ -270,11 +270,11 @@ def step_workforce_sensitivity(ctx):
 
 
 def step_table1_forest(ctx):
-    """Table 1 (specialty shares by modality) and the Figure S2 forest plot."""
+    """Table 1 (specialty shares by modality) and the Figure S4 forest plot."""
     table1 = tables.specialty_distribution(ctx['con'])
     ctx['tables']['table1_specialty_distribution'] = table1
     share_rad, share_card = tables.cta_shares(table1)
-    print("\nBuilding Figure S2: Combined density-IRR forest plot...")
+    print("\nBuilding Figure S4: Combined density-IRR forest plot...")
     r = ctx['nb_results']
     forest.plot_forest([
         ('All CTA-billing providers', 'all interpretations',                 r['all'],  style.PURPLE),
@@ -287,14 +287,14 @@ STEPS = [
     ('connect_database', step_connect),
     ('load_claims', step_load_claims),
     ('figure1_decomposition', step_figure1),
-    ('figure8_rate_trends', step_rate_trends),
-    ('figure2_market_share', step_figure2),
-    ('figures3_7_state_maps', step_state_maps),
-    ('figures10_11_comparator_maps', step_comparator_maps),
+    ('rate_trends_figures', step_rate_trends),
+    ('market_share_figure', step_figure2),
+    ('figures2_6_state_maps', step_state_maps),
+    ('comparator_maps', step_comparator_maps),
     ('state_summary_table', step_state_table),
-    ('density_models_fig8_S1_S2', step_density_models),
+    ('density_models_S1_S3', step_density_models),
     ('density_sensitivity_workforce', step_workforce_sensitivity),
-    ('table1_and_figureS2_forest', step_table1_forest),
+    ('table1_and_figureS4_forest', step_table1_forest),
 ]
 
 
@@ -325,7 +325,8 @@ def run_all(con=None, database=None, report_errors=True, record=True, label=None
         print("\n" + "=" * 80 + "\nALL FIGURES COMPLETE — FINAL NUMBERING\n" + "=" * 80)
         on = bool(config.COMPARATORS)
         print(MANIFEST.format(la=config.TIFF_LINEART_DPI, mp=config.TIFF_PANEL_DPI, out=config.OUTPUT_DIR, b=config.BASE_YEAR,
-                              e=config.END_YEAR, rk=style.RANKED_FIG_NUM, ffr=style.FFR_FIG_NUM, comp=' + ICA + TAVR + CACS' if on else '',
+                              e=config.END_YEAR, rk=style.RANKED_FIG_NUM, rt=style.RATE_TRENDS_FIG_NUM, ffr=style.FFR_FIG_NUM,
+                              ms=style.MARKET_SHARE_FIG_NUM, comp=' + ICA + TAVR + CACS' if on else '',
                               compmaps='on' if on else 'switched off (config.INCLUDE_COMPARATORS)'))
     finally:
         if run:

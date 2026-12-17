@@ -112,7 +112,7 @@ def test_workforce_change_models(real_run):
 
 
 def test_tavr_procedures_and_context_series(real_run):
-    """Figure 8 / S6 context series on the real data (added 2026-11-11): TAVR procedures = services ÷ 2, with cardiology
+    """Figures 8 and 9 context series on the real data (added 2026-11-11): TAVR procedures = services ÷ 2, with cardiology
     and surgery each billing ~49% of services; 75572, 93571 and FFR-CT (0501T+0504T, then 75580) volumes."""
     import pandas as pd
     d = real_run['run_dir'] / 'tables'

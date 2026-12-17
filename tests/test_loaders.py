@@ -59,7 +59,7 @@ def test_load_comparators_and_trend(con):
 
 
 def test_context_series_load_and_ffrct_code_switch(con):
-    """Figure 8 / S6 series load by their own codes; FFR-CT picks up 0504T before and 75580 in the end year."""
+    """Figure 8 / 9 context series load by their own codes; FFR-CT picks up 0504T before and 75580 in the end year."""
     df = claims.load_comparators(con, {**config.RATE_TREND_PROCS, **config.FFR_PROCS})
     assert set(df['procedure_category']) == set(config.RATE_TREND_PROCS) | set(config.FFR_PROCS)
     ffrct = df[df['procedure_category'] == config.FFRCT_LABEL]
@@ -216,7 +216,7 @@ def test_workforce_density_frames_count_whole_specialties(con):
 
 
 def test_workforce_density_frames_for_2018(con):
-    """year=2018 uses 2018 claims for both the workforce and the CTA outcome (Figure S4)."""
+    """year=2018 uses 2018 claims for both the workforce and the CTA outcome (workforce_density_by_year)."""
     ffs, demo = enrollment.load_state_ffs(con, 2018), demographics.load_gv_demographics(con, 2018)
     wf = providers.load_workforce_density_frames(con, ffs, demo, year=2018)
     cta18 = con.execute(f"""SELECT SUM(Tot_Srvcs) FROM {config.CLAIMS_TABLE} WHERE year=2018 AND HCPCS_Cd='75574'

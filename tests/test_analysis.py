@@ -278,7 +278,7 @@ def test_rate_trends_draws_one_line_per_procedure(monkeypatch):
 
 
 def test_ffr_figure_draws_both_series(monkeypatch):
-    """Figure 10: invasive FFR and FFR-CT lines, services axis, its own file stem."""
+    """FFR figure: invasive FFR and FFR-CT lines, services axis, its own file stem."""
     from cardiac_imaging.figures import rate_trends
     seen = {}
     monkeypatch.setattr(rate_trends, 'save_pub_fig', lambda fig, fname, *a, **k: seen.update(fig=fig, fname=fname))

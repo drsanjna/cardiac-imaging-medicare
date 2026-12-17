@@ -41,7 +41,7 @@ def test_modality_sql_maps_every_cardiac_code():
 
 
 def test_context_series_codes_stay_out_of_the_imaging_totals():
-    """Figure 8 / S6 context codes (TAVR, CACS, 75572, 93571, FFR-CT incl. 75580) never enter the modality filter."""
+    """Figures 8 and 9 context codes (TAVR, CACS, 75572, 93571, FFR-CT incl. 75580) never enter the modality filter."""
     codes = set(re.findall(r"'(\d{5})'", config.CARDIAC_HCPCS_WHERE))
     ctx = {c for codes_ in {**config.RATE_TREND_PROCS, **config.FFR_PROCS}.values() for c in codes_}
     assert not ctx & codes and '75574' not in ctx
@@ -78,7 +78,7 @@ def test_relative_env_paths_resolve_inside_repo(monkeypatch):
 def test_catalog_entries_are_complete_and_unique():
     """Every figure has a unique stem, a known section, and code + table references."""
     stems = [f['stem'] for f in catalog.FIGURES]
-    # Figures 1–10 + composite + S1–S5 = 16, plus Figures 10–12 (ICA, TAVR, CACS maps) when comparators are on
+    # Figures 1–10 + S1–S6 = 16, plus the three comparator maps when the comparators are on
     assert len(stems) == len(set(stems)) == 16 + len(config.COMPARATORS)
     for f in catalog.FIGURES:
         assert f['section'] in catalog.SECTIONS

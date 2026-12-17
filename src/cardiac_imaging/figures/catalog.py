@@ -1,6 +1,7 @@
 """Catalog of every output figure: file stem → label, section, title and caption (feeds the run gallery and PDF)."""
 from .. import config
-from ..style import FFR_FIG_NUM, PROC_ORDER, RANKED_FIG_NUM, display_label
+from ..style import (COMPARATOR_MAP_FIG_START, FFR_FIG_NUM, MAP_FIG_START, MARKET_SHARE_FIG_NUM, PROC_ORDER,
+                     RANKED_FIG_NUM, RATE_TRENDS_FIG_NUM, display_label)
 
 B, E = config.BASE_YEAR, config.END_YEAR
 
@@ -65,8 +66,30 @@ def _src(kind):
     return dict(sources=code, tables=tables)
 
 
-_MAP_NUMBERS = {proc: i + 3 for i, proc in enumerate(PROC_ORDER)}   # Figures 3–7, same order as choropleths.py
+_MAP_NUMBERS = {proc: MAP_FIG_START + i for i, proc in enumerate(PROC_ORDER)}   # Figures 2–6, same order as choropleths.py
+_COMP_MAP_NUMBERS = {label: COMPARATOR_MAP_FIG_START + i for i, label in enumerate(config.COMPARATORS)}   # empty when off
+_MAP_RANGE = f'{MAP_FIG_START}–{MAP_FIG_START + len(PROC_ORDER) - 1}'
 
+_COMPARATOR_MAP_FIGURES = {
+    config.ICA_LABEL: dict(key='invasive_coronary_angiography', kind='ica_map',
+                           title=f'Invasive coronary angiography: state rates {B} / {E} / change',
+                           caption='Invasive coronary angiography (diagnostic catheterization with coronary angiography, CPT 93454–93461) '
+                                   f'rate per 1,000 FFS beneficiaries by state in {B} and {E}, and the change (red = decrease, '
+                                   f'blue = increase). Same layout as Figures {_MAP_RANGE}. Territories excluded.'),
+    config.TAVR_LABEL: dict(key='tavr', kind='tavr_map',
+                            title=f'TAVR: state rates {B} / {E} / change',
+                            caption='Transcatheter aortic valve replacement (CPT 33361–33366) services per 1,000 FFS beneficiaries by state '
+                                    f'in {B} and {E}, and the change. TAVR is usually billed by two co-surgeons, so services ≈ 2 × '
+                                    f'procedures. States with no {B} rows are grey. Same layout as Figures {_MAP_RANGE}.'),
+    config.CACS_LABEL: dict(key='cacs', kind='cacs_map',
+                            title=f'Coronary artery calcium score: state rates {B} / {E} / change',
+                            caption=f'Coronary artery calcium score (CPT 75571) services per 1,000 FFS beneficiaries by state in {B} and {E}, '
+                                    f'and the change. States with no rows in a year (none, or suppressed) are grey. Same layout as Figures {_MAP_RANGE}.'),
+}
+
+# Main-text order set by the user 2026-12-17: 1, the modality maps, (comparator maps), ranked CTA change, the CTA/TAVR/CACS
+# rate trends, FFR / FFR-CT, and the market-share figure last. Supplement: S1 all-provider density, S2 radiologist, S3
+# cardiologist, S4 forest, S5 partial regression, S6 all-modality panel.
 FIGURES = [
     dict(stem='figure1_decomposition', label='Figure 1', section='Main text',
          title='Volume vs FFS enrollment vs utilization rate',
@@ -76,16 +99,20 @@ FIGURES = [
                  + (' Comparators: invasive coronary angiography (CPT 93454–93461), TAVR (CPT 33361–33366; services ≈ 2 × '
                     'procedures, co-surgeon billing) and coronary artery calcium score (CPT 75571).' if config.COMPARATORS else ''),
          **_src('decomposition')),
-    dict(stem='figure2_market_share', label='Figure 2', section='Main text',
-         title='Relative distribution of the five modalities by setting',
-         caption='Each modality\'s share of the combined volume of the five studied modalities in urban/rural × office/facility segments, '
-                 'with zoom insets for CTA + CMR + PET.', **_src('market_share')),
     *[dict(stem=f'figure{n}_{proc.lower().replace(" ", "_")}_state_maps', label=f'Figure {n}', section='Main text',
            title=f'{display_label(proc)}: state rates {B} / {E} / change',
            caption=f'{display_label(proc)} rate per 1,000 FFS beneficiaries by state in {B} and {E}, and the change '
                    '(red = decrease, blue = increase). Territories excluded.', **_src('maps'))
       for proc, n in _MAP_NUMBERS.items()],
-    dict(stem='figure8_cta_tavr_cacs_rates', label='Figure 8', section='Main text',
+    *[dict(stem=f'figure{n}_{spec["key"]}_state_maps', label=f'Figure {n}', section='Main text',
+           title=spec['title'], caption=spec['caption'], **_src(spec['kind']))
+      for label, n in _COMP_MAP_NUMBERS.items() for spec in [_COMPARATOR_MAP_FIGURES[label]]],
+    dict(stem=f'figure{RANKED_FIG_NUM}_cta_state_ranked_change', label=f'Figure {RANKED_FIG_NUM}', section='Main text',
+         title=f'States ranked by change in CTA rate, {B}→{E}',
+         caption=f'Each state\'s change in CTA services per 1,000 FFS beneficiaries, {B}→{E}, largest at the top, '
+                 f'labelled with the {B} → {E} rates; dashed line = median state change. Box: median, IQR and '
+                 'P90/P10 ratio of the state rates in each year.', **_src('ranked')),
+    dict(stem=f'figure{RATE_TRENDS_FIG_NUM}_cta_tavr_cacs_rates', label=f'Figure {RATE_TRENDS_FIG_NUM}', section='Main text',
          title='Cardiac CTA, TAVR, paid calcium-score claims and structural cardiac CT: national rates by year',
          caption=f'National rate per 1,000 FFS beneficiaries by year, {B}–{E}, for cardiac CTA (CPT 75574), TAVR '
                  'procedures (CPT 33361–33366; both heart-team physicians bill the code, so procedures = services ÷ 2, '
@@ -94,28 +121,6 @@ FIGURES = [
                  'the series reflects claims paid under local contractor policy and excludes self-pay scans) and non-coronary cardiac CT (CPT 75572, the code a TAVR-planning CT '
                  'may be billed under instead of 75574). A calcium score acquired within a CTA is bundled into the CTA '
                  'code, so the CTA and CACS series do not overlap.', **_src('rate_trends')),
-    *[f for f in [
-    dict(stem='figure10_invasive_coronary_angiography_state_maps', label='Figure 10', section='Main text',
-         title=f'Invasive coronary angiography: state rates {B} / {E} / change',
-         caption='Invasive coronary angiography (diagnostic catheterization with coronary angiography, CPT 93454–93461) '
-                 f'rate per 1,000 FFS beneficiaries by state in {B} and {E}, and the change (red = decrease, '
-                 'blue = increase). Same layout as Figures 3–7. Territories excluded.', **_src('ica_map')),
-    dict(stem='figure11_tavr_state_maps', label='Figure 11', section='Main text',
-         title=f'TAVR: state rates {B} / {E} / change',
-         caption='Transcatheter aortic valve replacement (CPT 33361–33366) services per 1,000 FFS beneficiaries by state '
-                 f'in {B} and {E}, and the change. TAVR is usually billed by two co-surgeons, so services ≈ 2 × '
-                 f'procedures. States with no {B} rows are grey. Same layout as Figures 3–7.', **_src('tavr_map')),
-    dict(stem='figure12_cacs_state_maps', label='Figure 12', section='Main text',
-         title=f'Coronary artery calcium score: state rates {B} / {E} / change',
-         caption=f'Coronary artery calcium score (CPT 75571) services per 1,000 FFS beneficiaries by state in {B} and {E}, '
-                 'and the change. States with no rows in a year (none, or suppressed) are grey. Same layout as Figures 3–7.',
-         **_src('cacs_map')),
-    ] if f['stem'].split('_')[0] in {f'figure{10 + i}' for i in range(len(config.COMPARATORS))}],   # comparators off → none
-    dict(stem=f'figure{RANKED_FIG_NUM}_cta_state_ranked_change', label=f'Figure {RANKED_FIG_NUM}', section='Main text',
-         title=f'States ranked by change in CTA rate, {B}→{E}',
-         caption=f'Each state\'s change in CTA services per 1,000 FFS beneficiaries, {B}→{E}, largest at the top, '
-                 f'labelled with the {B} → {E} rates; dashed line = median state change. Box: median, IQR and '
-                 'P90/P10 ratio of the state rates in each year.', **_src('ranked')),
     dict(stem=f'figure{FFR_FIG_NUM}_ffr_ffrct_rates', label=f'Figure {FFR_FIG_NUM}', section='Main text',
          title='Invasive FFR and FFR-CT: national rates by year',
          caption=f'National services per 1,000 FFS beneficiaries by year, {B}–{E}, for invasive fractional flow reserve '
@@ -125,24 +130,24 @@ FIGURES = [
                  'provider–code rows with fewer than 11 beneficiaries, and FFR-CT, the lowest-volume series in the study, '
                  'is the most affected: its rates are a lower bound and should not be read as a headline number.',
          **_src('ffr_trends')),
-    dict(stem=f'figure_panel_all_modalities_{E}', label='Composite', section='Composite',
-         title=f'All modalities, {E} state rates',
-         caption=f'Unnumbered composite of {E} state rates for all five modalities (optional Central Illustration).',
-         **_src('panel')),
+    dict(stem=f'figure{MARKET_SHARE_FIG_NUM}_market_share', label=f'Figure {MARKET_SHARE_FIG_NUM}', section='Main text',
+         title='Relative distribution of the five modalities by setting',
+         caption='Each modality\'s share of the combined volume of the five studied modalities in urban/rural × office/facility segments, '
+                 'with zoom insets for CTA + CMR + PET.', **_src('market_share')),
     dict(stem='figureS1_nb_all_density', label='Figure S1', section='Supplement',
          title='All-provider density vs CTA rate',
          caption='State CTA rate vs CTA-billing NPIs per 100,000 FFS beneficiaries, with unadjusted and '
                  'age/sex-adjusted negative binomial fits.', **_src('density')),
-    dict(stem='figureS2_density_irr_forest', label='Figure S2', section='Supplement',
+    dict(stem='figureS2_nb_rad_density', label='Figure S2', section='Supplement',
+         title='Radiologist density vs CTA rate',
+         caption='Same model as Figure S1, using radiologist NPIs per 100,000 FFS beneficiaries.', **_src('density')),
+    dict(stem='figureS3_nb_card_density', label='Figure S3', section='Supplement',
+         title='Cardiologist density vs CTA rate',
+         caption='Same model as Figure S1, using cardiologist NPIs per 100,000 FFS beneficiaries.', **_src('density')),
+    dict(stem='figureS4_density_irr_forest', label='Figure S4', section='Supplement',
          title='Density IRRs before and after adjustment',
          caption='Forest plot of density incidence rate ratios for all providers, radiologists and cardiologists.',
          **_src('forest')),
-    dict(stem='figureS3_nb_rad_density', label='Figure S3', section='Supplement',
-         title='Radiologist density vs CTA rate',
-         caption='Same model as Figure S1, using radiologist NPIs per 100,000 FFS beneficiaries.', **_src('density')),
-    dict(stem='figureS4_nb_card_density', label='Figure S4', section='Supplement',
-         title='Cardiologist density vs CTA rate',
-         caption='Same model as Figure S1, using cardiologist NPIs per 100,000 FFS beneficiaries.', **_src('density')),
     dict(stem='figureS5_cta_change_partial_regression', label='Figure S5', section='Supplement',
          title=f'Change in CTA services vs change in radiologist + cardiologist numbers, {B}→{E} (partial regression)',
          caption='Added-variable plot for the count model Δlog CTA = α + β·Δlog physicians + γ·Δlog FFS enrollment: '
@@ -150,6 +155,10 @@ FIGURES = [
                  'enrollment, so the slope is the adjusted elasticity β (line through the origin, 95% band from '
                  'HC3 SEs). Radiologists + cardiologists billing any Part B service. The unadjusted Δ rate ~ Δ '
                  'density slopes remain in the model table. Post hoc.', **_src('change')),
+    dict(stem=f'figureS6_panel_all_modalities_{E}', label='Figure S6', section='Supplement',
+         title=f'All modalities, {E} state rates',
+         caption=f'Composite of {E} state rates for all five modalities, one panel per modality (purple scale; scales differ by modality).',
+         **_src('panel')),
 ]
 
-SECTIONS = ['Main text', 'Composite', 'Supplement']
+SECTIONS = ['Main text', 'Supplement']
