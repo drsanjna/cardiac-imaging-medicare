@@ -37,6 +37,7 @@ Open decisions live in [PENDING.md](PENDING.md).
 | Coronary artery calcium score, CACS (comparator, switched off) | 75571 | — |
 | Cardiac structural CT (Figure 8 context only) | 75572 (cardiac CT with contrast, no coronary CTA — the code a TAVR-planning CT may be billed under instead of 75574; 75573 congenital not plotted, ≤500/yr). Added 2026-11-11 | — |
 | Invasive FFR (Figure 10 context only) | 93571 (first vessel; add-on 93572 not counted). Added 2026-11-11 | — |
+| Resting TTE (Figure 1 context column only) | 93303, 93304, 93306, 93307, 93308 (93305 listed in the definition, no rows); 93306 is ~95% of the volume. Added 2026-12-17 (user); never in market share, Table 1 or the totals | — |
 | FFR-CT (Figure 10 context only) | 0501T + 0504T through 2023, Category I 75580 from 2024 (0502T/0503T technical components not counted). Added 2026-11-11 | — |
 
 The comparators (ICA and TAVR added 2026-10-24, CACS 2026-11-02) were switched off by the user 2026-11-04
@@ -51,7 +52,7 @@ plots services ÷ 2 as TAVR procedures (`config.TAVR_SERVICES_PER_PROCEDURE`, us
 map (Figure 11, switched off) still shows services. Wyoming has no TAVR rows in 2018–2019 (none or suppressed); its
 2018 and change panels are grey.
 
-Codes deliberately or possibly out of scope (must be stated in Methods): resting TTE 93306–93308 (dropped 2026-11-04), TEE 93312,
+Codes deliberately or possibly out of scope (must be stated in Methods): resting TTE 93303–93308 (dropped from the modalities 2026-11-04; a Figure 1 context column since 2026-12-17), TEE 93312,
 CMR flow-mapping add-on 75565,
 calcium score 75571 (comparator / Figure 8 only), structural cardiac CT 75572 (Figure 8 only) and 75573, FFR-CT 0501T–0504T and 75580
 and invasive FFR 93571 (Figure 10 only); PET perfusion + metabolic 78432/78433,
@@ -92,7 +93,7 @@ never counted as a separate study). PET codes set by the user on 2026-10-24 (PEN
 ## Outputs → manuscript
 | Output | Content |
 |---|---|
-| Figure 1 | Volume vs FFS enrollment vs rate, by modality, 2018–2024 (comparator columns only when switched on) |
+| Figure 1 | Volume vs FFS enrollment vs rate, by modality, 2018–2024, plus a resting-TTE context column (comparator columns only when switched on). Tables `national_volume_rates`, `change_summary` |
 | Figure 2 | Modality share by rural/urban × office/facility |
 | Figures 3–7 | State rate maps 2018 / 2024 / change, one per modality |
 | Figure 8 | Cardiac CTA, TAVR procedures (services ÷ 2), standalone CACS and structural cardiac CT 75572: national rate per 1,000 FFS by year on one axis (loaded for this figure even with the comparators switched off). Table `tavr_cosurgeon_check` holds the cardiology/surgery split behind the ÷ 2 |

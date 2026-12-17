@@ -1,4 +1,4 @@
-"""Figure 1: volume vs FFS enrollment vs utilization rate, 3 metrics × 5 imaging modalities (+ comparators when switched on)."""
+"""Figure 1: volume vs FFS enrollment vs utilization rate, 3 metrics × 5 imaging modalities + resting TTE (+ comparators when on)."""
 import matplotlib.gridspec as gridspec
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
@@ -14,6 +14,7 @@ ROW_CONFIG = [
 ]
 
 TITLES = {'Cardiac MRI': 'Cardiac MRI\n(stress CMR included)',
+          config.TTE_LABEL: 'Resting Transthoracic\nEcho (TTE; context)',
           config.ICA_LABEL: 'Invasive Coronary\nAngiography (ICA)',
           config.TAVR_LABEL: 'Transcatheter Aortic Valve\nReplacement (TAVR)',
           config.CACS_LABEL: 'Coronary Artery\nCalcium Score (CACS)'}
@@ -66,12 +67,13 @@ def plot_figure1(decomp_df):
             else:
                 ax.set_xticklabels([])
 
-    fig.suptitle('Figure 1. Decomposing Procedure Volume: Volume vs. FFS Enrollment vs. Utilization Rate\n'
+    fig.suptitle('Figure 1. Volume vs. FFS Enrollment vs. Utilization Rate\n'
                  'Source: CMS Medicare Physician & Other Practitioners  |  Denominator: CMS Original Medicare Enrollment',
                  fontsize=14, fontweight='bold', y=0.96)
     fig.text(0.05, 0.015,
              'Symbols: circles = annual procedure volume; squares = national FFS enrollment; '
-             'diamonds = utilization rate per 1,000 FFS beneficiaries. Cardiac MRI includes stress CMR (CPT 75559/75563).'
+             'diamonds = utilization rate per 1,000 FFS beneficiaries. Cardiac MRI includes stress CMR (CPT 75559/75563). '
+             'Resting TTE (CPT 93303–93308) is shown for context and is not one of the five ischaemic-testing modalities.'
              + (' ICA = diagnostic catheterization with coronary angiography, CPT 93454–93461. '
                 'TAVR = CPT 33361–33366; usually billed by two co-surgeons, so services ≈ 2 × procedures. CACS = CPT 75571.'
                 if config.COMPARATORS else ''),

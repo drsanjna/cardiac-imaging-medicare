@@ -95,6 +95,7 @@ Every function and class in this directory, including internal helpers.
 - `test_rate_trends_draws_one_line_per_procedure(monkeypatch)` — Figure 8: each present procedure gets a line in FIG8_PROCS order; a procedure missing from the frame is skipped.
 - `test_ffr_figure_draws_both_series(monkeypatch)` — Figure 10: invasive FFR and FFR-CT lines, services axis, its own file stem.
 - `test_services_to_procedures_halves_tavr_only()` — TAVR services ÷ 2 → procedures; every other series is unchanged and labelled services.
+- `test_change_summary_places_resting_tte_after_modalities_before_comparators()` — Resting TTE follows the five modalities and precedes ICA in the change summary; modality rows are unchanged.
 
 **`test_app.py`**
 - `run_copy(pipeline_run, monkeypatch, isolated)` — A private copy of the synthetic run inside this test's RUNS_DIR (so tests can write conversations etc.).
@@ -138,6 +139,7 @@ Every function and class in this directory, including internal helpers.
 - `test_catalog_sources_point_at_real_functions()` — Each 'module:function' in the catalog exists (so chart discussions load real code).
 - `test_load_dotenv_fills_unset_vars_only(tmp_path, monkeypatch)` — .env values (quoted or not, with comments) fill unset variables but never override ones already set.
 - `test_setup_script_is_valid_bash_and_documents_steps()` — scripts/setup_laptop.sh parses, never deletes anything, and covers every setup step.
+- `test_resting_tte_is_a_figure1_context_column_only()` — Resting TTE (93303–93308) sits after the five modalities in the Figure 1 order and shares no code with them.
 
 **`test_db.py`**
 - `test_synthetic_db_matches_data_model(con)` — The synthetic database (built from the schema) validates cleanly.
@@ -202,6 +204,7 @@ Every function and class in this directory, including internal helpers.
 - `test_national_workforce_counts(con)` — National workforce counts: each NPI once; radiologists + cardiologists add up to the combined count.
 - `test_national_counts_deduplicate_multistate_npis(con)` — National unique NPI counts never exceed the sum of per-state counts; specialty counts ≤ all.
 - `test_states_without_billers(con, capsys)` — Missing-biller report lists exactly the synthetic gaps.
+- `test_fig1_context_loads_resting_tte(con)` — The Figure 1 context loader returns only resting-TTE codes under the TTE label, with one trend row per year.
 
 **`test_markdown.py`**
 - `test_paragraphs_and_line_breaks()` — Blank lines separate paragraphs; single newlines become <br>.

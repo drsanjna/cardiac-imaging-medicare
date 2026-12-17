@@ -76,7 +76,8 @@ def test_change_summary_unchanged(real_run):
     TTE; CMR without the 75565 add-on; comparators off). Before that change: Echo (TTE) +6.8, SPECT −25.6, CTA +277.9,
     MRI +173.6, PET +81.8, ICA −15.3, TAVR +72.3, CACS +554.1."""
     cs = real_run['tables']['change_summary']['rate_pct'].round(1).to_dict()
-    expected = {'Stress Echo': -28.8, 'SPECT MPI': -25.6, 'Cardiac CTA': 277.9, 'Cardiac MRI': 150.9, 'Cardiac PET': 81.8}
+    expected = {'Stress Echo': -28.8, 'SPECT MPI': -25.6, 'Cardiac CTA': 277.9, 'Cardiac MRI': 150.9, 'Cardiac PET': 81.8,
+                config.TTE_LABEL: 6.8}   # resting TTE 93303–93308, Figure 1 context column added 2026-12-17 (7.76 M → 7.25 M services)
     if config.COMPARATORS:
         expected.update({'Invasive Coronary Angiography': -15.3, 'TAVR': 72.3, 'CACS': 554.1})
     assert cs == expected

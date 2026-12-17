@@ -77,15 +77,16 @@ def step_load_claims(ctx):
     ctx['df_agg'] = claims.aggregate_segments(ctx['df_detail'])
     ctx['trend'] = claims.national_trend(ctx['df_agg'])
     ctx['df_comp'] = claims.load_comparators(con)   # ICA, TAVR, CACS when switched on: Figure 1 columns + maps; not imaging
+    ctx['df_fig1'] = claims.load_comparators(con, config.FIG1_CONTEXT)   # resting TTE: a Figure 1 context column only
     print("Data pipeline complete.\n")
 
 
 def step_figure1(ctx):
     """Figure 1 and the BASE_YEAR → END_YEAR change summary."""
-    print("Building Figure 1: Volume/Enrollment/Rate Decomposition...")
-    trend = ctx['trend']
-    if not ctx['df_comp'].empty:    # comparators switched on: extra Figure 1 columns after the modalities
-        trend = pd.concat([trend, claims.comparator_trend(ctx['df_comp'])], ignore_index=True)
+    print("Building Figure 1: Volume / FFS Enrollment / Rate trends...")
+    # Five modalities, then the resting-TTE context column, then the comparators when switched on (style.FIG1_ORDER).
+    extra = [claims.comparator_trend(ctx[k]) for k in ('df_fig1', 'df_comp')]
+    trend = pd.concat([ctx['trend'], *[t for t in extra if not t.empty]], ignore_index=True)   # empty = object dtype
     decomp_df = rates.decompose(trend)
     decomposition.plot_figure1(decomp_df)
     rates.print_change_summary(decomp_df)

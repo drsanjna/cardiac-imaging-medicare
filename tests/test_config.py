@@ -122,3 +122,14 @@ def test_setup_script_is_valid_bash_and_documents_steps():
     for needle in ('pip install -q -e ".[notebook,test]"', 'install_hooks.sh', 'build_database.py', '-m real_data',
                    'runs.py fetch --all', 'auth login', '> .env.setup', 'cardiac_imaging.app'):
         assert needle in text, needle
+
+
+def test_resting_tte_is_a_figure1_context_column_only():
+    """Resting TTE (93303–93308) sits after the five modalities in the Figure 1 order and shares no code with them."""
+    from cardiac_imaging.style import FIG1_ORDER, PROC_ORDER
+    assert FIG1_ORDER == PROC_ORDER + [config.TTE_LABEL] + list(config.COMPARATORS)
+    assert set(config.TTE_CODES) == {'93303', '93304', '93305', '93306', '93307', '93308'}
+    modality_codes = (set(config.STRESS_ECHO_CODES) | set(config.SPECT_CODES) | set(config.CMR_CODES)
+                      | set(config.STRESS_CMR_CODES) | set(config.PET_CODES) | {config.CTA_CODE})
+    assert not set(config.TTE_CODES) & modality_codes
+    assert not any(c in config.CARDIAC_HCPCS_WHERE for c in config.TTE_CODES)   # never loaded as a modality

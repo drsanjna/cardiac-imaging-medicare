@@ -159,6 +159,16 @@ ALL_COMPARATORS = {ICA_LABEL: ICA_CODES, TAVR_LABEL: TAVR_CODES, CACS_LABEL: CAC
 INCLUDE_COMPARATORS = os.environ.get('CARDIAC_COMPARATORS', '0') == '1'
 COMPARATORS = ALL_COMPARATORS if INCLUDE_COMPARATORS else {}
 
+# FIGURE 1 CONTEXT COLUMN — resting transthoracic echocardiography (TTE). Added by the user 2026-12-17 as a sixth Figure 1
+# column (volume, FFS enrollment, rate) so the stress-echo decline can be read against the far larger resting-TTE volume.
+# Not an imaging modality of the study: kept out of market share, Table 1, the Traditional/Advanced totals and the maps.
+#   93306 (complete TTE with Doppler; ~95% of the volume), 93307 (complete, no Doppler), 93308 (follow-up / limited),
+#   93303 / 93304 (congenital, complete / follow-up). 93305 is listed because the user's definition names it; it has no
+#   rows 2018–2024.
+TTE_LABEL = 'Resting TTE'
+TTE_CODES = ('93303', '93304', '93305', '93306', '93307', '93308')
+FIG1_CONTEXT = {TTE_LABEL: TTE_CODES}   # Figure 1 columns after the five modalities, before any comparator
+
 # NATIONAL-RATE CONTEXT SERIES (Figure 8 and Figure S6) — national rates only, never in the imaging totals, Table 1,
 # the market-share figure or the comparator maps. Added by the user 2026-11-11.
 #   TAVR procedures: CMS requires a heart team, and both the interventional cardiologist and the cardiac surgeon bill
