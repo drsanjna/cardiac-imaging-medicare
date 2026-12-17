@@ -71,7 +71,8 @@ FIGURES = [
     dict(stem='figure1_decomposition', label='Figure 1', section='Main text',
          title='Volume vs FFS enrollment vs utilization rate',
          caption='Annual procedure volume, national FFS enrollment and rate per 1,000 beneficiaries '
-                 f'for each imaging modality, {B}–{E}. Cardiac MRI includes stress CMR.'
+                 f'for each imaging modality, {B}–{E}. Cardiac MRI includes stress CMR. Resting transthoracic '
+                 'echocardiography (CPT 93303–93308) is a context column, not one of the five modalities.'
                  + (' Comparators: invasive coronary angiography (CPT 93454–93461), TAVR (CPT 33361–33366; services ≈ 2 × '
                     'procedures, co-surgeon billing) and coronary artery calcium score (CPT 75571).' if config.COMPARATORS else ''),
          **_src('decomposition')),

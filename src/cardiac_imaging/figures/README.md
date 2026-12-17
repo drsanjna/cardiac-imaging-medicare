@@ -77,7 +77,7 @@ flowchart LR
 | [`catalog.py`](catalog.py) | Catalog of every output figure: file stem → label, section, title and caption (feeds the run gallery and PDF). |
 | [`change.py`](change.py) | Figure S5: partial-regression plot of the change-on-change count model, base year → end year. |
 | [`choropleths.py`](choropleths.py) | Figures 3–7, 10–12: state choropleths per modality and comparator procedure (base year / end year / change), plus an end-year panel. |
-| [`decomposition.py`](decomposition.py) | Figure 1: volume vs FFS enrollment vs utilization rate, 3 metrics × 5 imaging modalities (+ comparators when switched on). |
+| [`decomposition.py`](decomposition.py) | Figure 1: volume vs FFS enrollment vs utilization rate, 3 metrics × 5 imaging modalities + resting TTE (+ comparators when on). |
 | [`density.py`](density.py) | Figures S1, S3, S4: state CTA rate vs physician density with unadjusted/adjusted NB fits and inline IRRs. |
 | [`export.py`](export.py) | Save figures to OUTPUT_DIR as PNG (300 DPI) + LZW TIFF in tiff/, and display them only inside notebooks. |
 | [`forest.py`](forest.py) | Figure S2: density IRRs before/after adjustment by specialty. |

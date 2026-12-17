@@ -244,3 +244,14 @@ def test_states_without_billers(con, capsys):
     missing = providers.report_states_without_billers(ffs, frames)
     assert missing['all'] == [] and set(missing['rad']) == synthetic.NO_RAD and set(missing['card']) == synthetic.NO_CARD
     assert 'ZERO CTA-BILLING' in capsys.readouterr().out
+
+
+def test_fig1_context_loads_resting_tte(con):
+    """The Figure 1 context loader returns only resting-TTE codes under the TTE label, with one trend row per year."""
+    audit.FILTER_LOG.clear()
+    df = claims.load_comparators(con, config.FIG1_CONTEXT)
+    assert set(df['procedure_category']) == {config.TTE_LABEL}
+    assert set(df['HCPCS_Cd']) <= set(config.TTE_CODES) and 'PR' not in set(df['state'])
+    assert any(f['filter'] == f'{config.TTE_LABEL} rows, excluding territories/invalid states' for f in audit.FILTER_LOG)
+    trend = claims.comparator_trend(df)
+    assert len(trend) == len(synthetic.YEARS) and trend['total_services'].sum() == df['Tot_Srvcs'].sum()

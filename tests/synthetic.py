@@ -14,7 +14,8 @@ NO_CARD = {'DE', 'WY'}                 # states with no cardiologist CTA reader 
 EXTRA_AREAS = ['PR', 'AA']             # territory (excluded) and military code (passes the filter, has no enrollment)
 CODES = {'Stress Echo': '93351', 'SPECT MPI': '78452', 'Cardiac CTA': '75574', 'Cardiac MRI': '75561', 'Cardiac PET': '78492',
          'ICA': '93458', 'TAVR': '33361', 'CACS': '75571',    # comparator procedures (config.COMPARATORS)
-         'Cardiac structural CT': '75572', 'Invasive FFR': '93571', 'FFR-CT': '0504T'}   # Figure 8 / S6 context series
+         'Cardiac structural CT': '75572', 'Invasive FFR': '93571', 'FFR-CT': '0504T',   # Figure 8 / 10 context series
+         'Resting TTE': '93306'}                                                           # Figure 1 context column
 FFRCT_END_CODE = '75580'         # FFR-CT moves to its Category I code in the end year (exercises the code switch)
 NO_CACS_END = {'ME'}             # CACS rows missing in the end year (exercises grey no-data panels)
 NO_TAVR_2018 = {'VT'}            # TAVR rows only from 2019 (exercises blank-state handling on the map)
@@ -41,7 +42,7 @@ def claims_frame(seed=7):
                 growth = 1 + 0.25 * (year - 2018)
                 mods = {'rad': ['Cardiac CTA', 'Cardiac MRI', 'SPECT MPI', 'CACS', 'Cardiac structural CT', 'FFR-CT'],
                         'card': ['Stress Echo', 'SPECT MPI', 'Cardiac CTA', 'Cardiac PET', 'ICA', 'TAVR', 'Invasive FFR'],
-                        'other': ['Stress Echo']}[kind]
+                        'other': ['Stress Echo', 'Resting TTE']}[kind]
                 for mod in mods:
                     if mod == 'TAVR' and year == 2018 and st in NO_TAVR_2018:
                         continue
@@ -50,7 +51,7 @@ def claims_frame(seed=7):
                     base = {'Stress Echo': 400, 'SPECT MPI': 120, 'Cardiac CTA': 8 * density * growth, 'Cardiac MRI': 5 * growth, 'Cardiac PET': 15,
                             'ICA': 60 * (1 - 0.04 * (year - 2018)), 'TAVR': 12 * growth, 'CACS': 9 * growth,
                             'Cardiac structural CT': 6 * growth, 'Invasive FFR': 30 * (1 - 0.03 * (year - 2018)),
-                            'FFR-CT': 4 * growth}[mod]
+                            'FFR-CT': 4 * growth, 'Resting TTE': 900 * (1 + 0.01 * (year - 2018))}[mod]
                     code = FFRCT_END_CODE if mod == 'FFR-CT' and year == END else CODES[mod]
                     srv = float(max(11, rng.poisson(base)))
                     rows.append({**{c: None for c in cols}, 'year': year, 'Rndrng_NPI': str(npi), 'Rndrng_Prvdr_Type': ptype,

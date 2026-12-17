@@ -298,3 +298,15 @@ def test_services_to_procedures_halves_tavr_only():
     assert list(out['total_services']) == [50.0, 40.0, 10.0] and list(out['unit']) == ['procedures', 'services', 'services']
     assert list(trend['total_services']) == [100.0, 40.0, 10.0]      # input not mutated
     assert rates.decompose(out).loc[0, 'rate_per_1000'] == pytest.approx(50 / config.MEDICARE_ENROLLMENT[2018] * 1000)
+
+
+def test_change_summary_places_resting_tte_after_modalities_before_comparators():
+    """Resting TTE follows the five modalities and precedes ICA in the change summary; modality rows are unchanged."""
+    years = range(config.BASE_YEAR, config.END_YEAR + 1)
+    tte = pd.DataFrame([dict(year=y, procedure_category=config.TTE_LABEL, total_services=7000.0 + 10 * (y - 2018)) for y in years])
+    ica = pd.DataFrame([dict(year=y, procedure_category=config.ICA_LABEL, total_services=500.0) for y in years])
+    base = rates.change_summary(rates.decompose(_trend()))
+    cs = rates.change_summary(rates.decompose(pd.concat([_trend(), ica, tte], ignore_index=True)))
+    assert list(cs.index) == PROC_ORDER + [config.TTE_LABEL, config.ICA_LABEL]
+    pd.testing.assert_frame_equal(cs.loc[PROC_ORDER], base)
+    assert cs.loc[config.TTE_LABEL, 'volume_pct'] == pytest.approx(10 * (config.END_YEAR - config.BASE_YEAR) / 7000 * 100)
