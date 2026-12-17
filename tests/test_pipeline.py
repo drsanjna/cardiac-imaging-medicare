@@ -60,9 +60,9 @@ def test_run_saves_tables_and_records(pipeline_run):
     if tavr is not None:
         assert pd.isna(tavr.loc['VT', 'rate_delta']) and tavr.loc['VT', f'rate_per_1000_{config.END_YEAR}'] > 0   # no 2018 rows: no delta
     assert 'Invasive Coronary Angiography' not in pd.read_csv(d / 'tables' / 'national_market_share.csv').columns
-    # Resting TTE is a Figure 1 context column: in the Figure 1 tables after the five modalities, nowhere else.
+    # Resting TTE is a Figure 1 context column: first in the Figure 1 tables, then the five modalities, nowhere else.
     cs = pd.read_csv(d / 'tables' / 'change_summary.csv')
-    assert list(cs['modality'])[:6] == PROC_ORDER + [config.TTE_LABEL]
+    assert list(cs['modality'])[:6] == [config.TTE_LABEL] + PROC_ORDER
     nvr = pd.read_csv(d / 'tables' / 'national_volume_rates.csv')
     assert (nvr['procedure_category'] == config.TTE_LABEL).sum() == len(synthetic.YEARS)
     assert config.TTE_LABEL not in pd.read_csv(d / 'tables' / 'national_market_share.csv').columns

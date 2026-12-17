@@ -167,7 +167,7 @@ COMPARATORS = ALL_COMPARATORS if INCLUDE_COMPARATORS else {}
 #   rows 2018–2024.
 TTE_LABEL = 'Resting TTE'
 TTE_CODES = ('93303', '93304', '93305', '93306', '93307', '93308')
-FIG1_CONTEXT = {TTE_LABEL: TTE_CODES}   # Figure 1 columns after the five modalities, before any comparator
+FIG1_CONTEXT = {TTE_LABEL: TTE_CODES}   # the leftmost Figure 1 column(s), before the five modalities
 
 # NATIONAL-RATE CONTEXT SERIES (Figure 8 and Figure S6) — national rates only, never in the imaging totals, Table 1,
 # the market-share figure or the comparator maps. Added by the user 2026-11-11.

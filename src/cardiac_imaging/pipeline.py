@@ -84,7 +84,7 @@ def step_load_claims(ctx):
 def step_figure1(ctx):
     """Figure 1 and the BASE_YEAR → END_YEAR change summary."""
     print("Building Figure 1: Volume / FFS Enrollment / Rate trends...")
-    # Five modalities, then the resting-TTE context column, then the comparators when switched on (style.FIG1_ORDER).
+    # Resting-TTE context column first, then the five modalities, then the comparators when on (style.FIG1_ORDER).
     extra = [claims.comparator_trend(ctx[k]) for k in ('df_fig1', 'df_comp')]
     trend = pd.concat([ctx['trend'], *[t for t in extra if not t.empty]], ignore_index=True)   # empty = object dtype
     decomp_df = rates.decompose(trend)

@@ -93,7 +93,7 @@ never counted as a separate study). PET codes set by the user on 2026-10-24 (PEN
 ## Outputs → manuscript
 | Output | Content |
 |---|---|
-| Figure 1 | Volume vs FFS enrollment vs rate, by modality, 2018–2024, plus a resting-TTE context column (comparator columns only when switched on). Tables `national_volume_rates`, `change_summary` |
+| Figure 1 | Volume vs FFS enrollment vs rate, 2018–2024: resting-TTE context column first (leftmost, user 2026-12-17), then the five modalities (comparator columns only when switched on). Tables `national_volume_rates`, `change_summary` |
 | Figure 2 | Modality share by rural/urban × office/facility |
 | Figures 3–7 | State rate maps 2018 / 2024 / change, one per modality |
 | Figure 8 | Cardiac CTA, TAVR procedures (services ÷ 2), standalone CACS and structural cardiac CT 75572: national rate per 1,000 FFS by year on one axis (loaded for this figure even with the comparators switched off). Table `tavr_cosurgeon_check` holds the cardiology/surgery split behind the ÷ 2 |
