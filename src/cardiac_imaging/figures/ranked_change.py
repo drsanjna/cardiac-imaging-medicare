@@ -43,6 +43,9 @@ def plot_ranked_state_change(deltas, dispersion, end_year, base_year, proc='Card
         ax.spines[s].set_visible(False)
     ax.annotate(f'median of the state differences: {med:+.2f} per 1,000', (med, len(d) - 0.6), fontsize=8.5, color='#555555',
                 xytext=(4, 0), textcoords='offset points', va='center')
+    # key for the per-state labels: always chronological, so a falling state reads e.g. "0.5 → 0.1"
+    ax.text(0.0, 1.0, f'labels: {base_year} rate → {end_year} rate (services per 1,000)', transform=ax.transAxes,
+            fontsize=8.5, color='#555555', fontfamily='monospace', va='bottom', ha='left')
 
     disp = dispersion.loc[proc]
     lines = [f'State {proc} rate per 1,000 FFS', '']
