@@ -76,7 +76,7 @@ flowchart LR
 |---|---|
 | [`catalog.py`](catalog.py) | Catalog of every output figure: file stem → label, section, title and caption (feeds the run gallery and PDF). |
 | [`change.py`](change.py) | Figure S5: partial-regression plot of the change-on-change count model, base year → end year. |
-| [`choropleths.py`](choropleths.py) | Figures 3–7, 10–12: state choropleths per modality and comparator procedure (base year / end year / change), plus an end-year panel. |
+| [`choropleths.py`](choropleths.py) | State choropleths: one 3-panel map per modality (Figures 2–6) and comparator, the five modalities merged into one |
 | [`decomposition.py`](decomposition.py) | Figure 1: volume vs FFS enrollment vs utilization rate, 3 metrics × 5 imaging modalities + resting TTE (+ comparators when on). |
 | [`density.py`](density.py) | Figures S1, S2, S3: state CTA rate vs physician density with unadjusted/adjusted NB fits and inline IRRs. |
 | [`export.py`](export.py) | Save figures to OUTPUT_DIR as PNG (300 DPI) + LZW TIFF in tiff/, and display them only inside notebooks. |
@@ -101,7 +101,10 @@ Every function and class in this directory, including internal helpers.
 - `plot_state_maps(state_rates_2018, state_rates_2023, delta_df)` — One 3-panel map figure per modality, numbered from style.MAP_FIG_START (2–6) in PROC_ORDER.
 - `plot_comparator_state_maps(label, fig_num, note, state_rates_2018, state_rates_2023, delta_df)` — A comparator's state map (Figures 10–12), same layout as Figures 3–7; a state with no rows in a year is grey.
 - `plot_one_state_map(proc, fig_num, state_rates_2018, state_rates_2023, delta_df, note, grey_all_missing)` — Draw and save one 3-panel (base year / end year / change) state map for `proc`.
-- `plot_all_modalities_panel(state_rates_2023)` — Figure S6: composite of end-year state rates for all five modalities (one panel per modality).
+- `shared_log_scale(rates)` — zmin/zmax (log10) and tick values/labels in natural units for one colour scale shared by every modality.
+- `plot_all_modalities_panel(state_rates_2023)` — Figure S6: end-year state rates for all five modalities, one panel each, on one shared log10 colour scale.
+- `_geo_domains(fig, rows, cols)` *(internal)* — {(row, col): (x-domain, y-domain)} of every geo subplot, read back from the layout so labels align exactly.
+- `plot_merged_state_maps(state_rates_2018, state_rates_2023, delta_df, fig_num)` — One figure with every modality's base-year / end-year / change maps as rows (5 × 3), replacing Figures 2–6.
 
 **`decomposition.py`**
 - `plot_figure1(decomp_df)` — Draw and save Figure 1 (volume, FFS enrollment and rate per column of FIG1_ORDER present in decomp_df, 3 × n).

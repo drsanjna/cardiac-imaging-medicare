@@ -98,7 +98,7 @@ Every function and class in this directory, including internal helpers.
 - `step_figure1(ctx)` — Figure 1 and the BASE_YEAR → END_YEAR change summary.
 - `step_rate_trends(ctx)` — The rate-trend figures (CTA, TAVR procedures, CACS, structural CT; then invasive FFR, FFR-CT): national rates per
 - `step_figure2(ctx)` — The market-share figure (last main-text figure) and the national market share table.
-- `step_state_maps(ctx)` — State rates for BASE_YEAR and END_YEAR, the modality maps (Figures 2–6), the ranked CTA-change figure and the S6 panel.
+- `step_state_maps(ctx)` — State rates for BASE_YEAR and END_YEAR, the modality maps (Figures 2–6, plus the merged 5 × 3 candidate), the ranked CTA-change figure and the S6 panel.
 - `step_comparator_maps(ctx)` — Comparator state maps (numbered after the modality maps): BASE_YEAR, END_YEAR and change for ICA, TAVR and CACS.
 - `step_state_table(ctx)` — Print and save the END_YEAR state rate table.
 - `step_density_models(ctx)` — Fit the CTA density NB models (all, radiology, cardiology); Figures S1, S3, S4; headline IRRs.

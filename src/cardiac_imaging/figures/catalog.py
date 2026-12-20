@@ -18,6 +18,9 @@ _SRC = {
     'maps': (['figures.choropleths:plot_state_maps', 'analysis.rates:compute_state_rates', 'analysis.rates:rate_deltas',
               'loaders.enrollment:load_state_ffs', 'loaders.claims:load_detail', 'pipeline:step_state_maps'],
              [f'state_rates_{B}', f'state_rates_{E}', 'state_rate_change']),
+    'merged_maps': (['figures.choropleths:plot_merged_state_maps', 'analysis.rates:compute_state_rates', 'analysis.rates:rate_deltas',
+                     'loaders.enrollment:load_state_ffs', 'loaders.claims:load_detail', 'pipeline:step_state_maps'],
+                    [f'state_rates_{B}', f'state_rates_{E}', 'state_rate_change']),
     'ica_map': (['figures.choropleths:plot_comparator_state_maps', 'figures.choropleths:plot_one_state_map',
                  'analysis.rates:compute_state_rates', 'analysis.rates:rate_deltas', 'loaders.claims:load_comparator_detail',
                  'loaders.enrollment:load_state_ffs', 'pipeline:step_comparator_maps'],
@@ -104,6 +107,12 @@ FIGURES = [
            caption=f'{display_label(proc)} rate per 1,000 FFS beneficiaries by state in {B} and {E}, and the change '
                    '(red = decrease, blue = increase). Territories excluded.', **_src('maps'))
       for proc, n in _MAP_NUMBERS.items()],
+    dict(stem=f'figure{MAP_FIG_START}_state_maps_all_modalities', label=f'Figure {MAP_FIG_START} (merged)', section='Main text',
+         title=f'All five modalities: state rates {B} / {E} / change (Figures {_MAP_RANGE} as one figure)',
+         caption=f'Candidate replacement for Figures {_MAP_RANGE}: one row per modality (A–E), columns {B}, {E} and the change '
+                 f'({E} minus {B} rate per 1,000 FFS beneficiaries; red = decrease, blue = increase). The two rate maps in a row '
+                 'share one purple scale; scales differ between rows. Grey = no base-year rows. Territories excluded.',
+         **_src('merged_maps')),
     *[dict(stem=f'figure{n}_{spec["key"]}_state_maps', label=f'Figure {n}', section='Main text',
            title=spec['title'], caption=spec['caption'], **_src(spec['kind']))
       for label, n in _COMP_MAP_NUMBERS.items() for spec in [_COMPARATOR_MAP_FIGURES[label]]],
@@ -158,7 +167,8 @@ FIGURES = [
                  'density slopes remain in the model table. Post hoc.', **_src('change')),
     dict(stem=f'figureS6_panel_all_modalities_{E}', label='Figure S6', section='Supplement',
          title=f'All modalities, {E} state rates',
-         caption=f'Composite of {E} state rates for all five modalities, one panel per modality (purple scale; scales differ by modality).',
+         caption=f'Composite of {E} state rates for all five modalities, one panel per modality, on one colour scale shared by all '
+                 'five maps (log10 of the rate per 1,000; tick labels in rates per 1,000), so shades are comparable between modalities.',
          **_src('panel')),
 ]
 

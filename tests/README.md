@@ -96,6 +96,10 @@ Every function and class in this directory, including internal helpers.
 - `test_ffr_figure_draws_both_series(monkeypatch)` — FFR figure: invasive FFR and FFR-CT lines, services axis, its own file stem.
 - `test_services_to_procedures_halves_tavr_only()` — TAVR services ÷ 2 → procedures; every other series is unchanged and labelled services.
 - `test_change_summary_places_resting_tte_first_and_comparators_last()` — Resting TTE leads the change summary, the five modalities follow, ICA is last; modality rows are unchanged.
+- `_five_modality_rates(scale)` *(internal)* — State rates for all five modalities over four states, rate ∝ scale (so two years differ).
+- `test_all_modalities_panel_shares_one_log_scale(monkeypatch)` — S6: every modality trace carries the same log10 zmin/zmax, one colour bar is shown, ticks are in rate units.
+- `test_shared_log_scale_ignores_zero_rates()` — A zero rate has no log; it is left out of the scale rather than breaking it.
+- `test_merged_state_maps_rows_align_with_labels(monkeypatch)` — Merged Figure 2: one row per modality; row labels sit at the vertical centre of that row's maps, the column
 
 **`test_app.py`**
 - `run_copy(pipeline_run, monkeypatch, isolated)` — A private copy of the synthetic run inside this test's RUNS_DIR (so tests can write conversations etc.).

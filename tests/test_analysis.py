@@ -310,3 +310,73 @@ def test_change_summary_places_resting_tte_first_and_comparators_last():
     assert list(cs.index) == [config.TTE_LABEL] + PROC_ORDER + [config.ICA_LABEL]
     pd.testing.assert_frame_equal(cs.loc[PROC_ORDER], base)
     assert cs.loc[config.TTE_LABEL, 'volume_pct'] == pytest.approx(10 * (config.END_YEAR - config.BASE_YEAR) / 7000 * 100)
+
+
+def _five_modality_rates(scale=1.0):
+    """State rates for all five modalities over four states, rate ∝ scale (so two years differ)."""
+    rows = []
+    for i, proc in enumerate(PROC_ORDER):
+        for j, st in enumerate(['AL', 'AK', 'ME', 'WY']):
+            rows.append(dict(state=st, procedure_category=proc, rate_per_1000=scale * (i + 1) * (j + 1) * 0.7))
+    return pd.DataFrame(rows)
+
+
+def test_all_modalities_panel_shares_one_log_scale(monkeypatch):
+    """S6: every modality trace carries the same log10 zmin/zmax, one colour bar is shown, ticks are in rate units."""
+    from cardiac_imaging.figures import choropleths
+    seen = {}
+    monkeypatch.setattr(choropleths, 'save_plotly', lambda fig, *a, **k: seen.update(fig=fig))
+    r = _five_modality_rates()
+    choropleths.plot_all_modalities_panel(r)
+    traces = seen['fig'].data
+    assert len(traces) == 5
+    zmin, zmax = traces[0].zmin, traces[0].zmax
+    assert zmin == pytest.approx(np.log10(r['rate_per_1000'].min())) and zmax == pytest.approx(np.log10(r['rate_per_1000'].max()))
+    assert all(t.zmin == zmin and t.zmax == zmax for t in traces)
+    assert sum(bool(t.showscale) for t in traces) == 1
+    assert list(traces[0].colorbar.ticktext) == ['1', '2', '5', '10']        # 0.7 … 14 per 1,000 → ticks inside that range
+    assert np.allclose(traces[0].colorbar.tickvals, np.log10([1, 2, 5, 10]))
+    assert traces[2].z[0] == pytest.approx(np.log10(r['rate_per_1000'].iloc[8]))
+
+
+def test_shared_log_scale_ignores_zero_rates():
+    """A zero rate has no log; it is left out of the scale rather than breaking it."""
+    from cardiac_imaging.figures import choropleths
+    zmin, zmax, vals, text = choropleths.shared_log_scale([0, 0.5, 50])
+    assert zmin == pytest.approx(np.log10(0.5)) and zmax == pytest.approx(np.log10(50))
+    assert text == ['0.5', '1', '2', '5', '10', '20', '50'] and len(vals) == 7
+
+
+def test_merged_state_maps_rows_align_with_labels(monkeypatch):
+    """Merged Figure 2: one row per modality; row labels sit at the vertical centre of that row's maps, the column
+    headers at the top of the first row, and each row has its own rate scale (shared by its two rate maps) and Δ scale."""
+    from cardiac_imaging.figures import choropleths
+    seen = {}
+    monkeypatch.setattr(choropleths, 'save_plotly', lambda fig, *a, **k: seen.update(fig=fig, name=a[0]))
+    r18, r24 = _five_modality_rates(1.0), _five_modality_rates(1.5)
+    r18 = r18[r18['state'] != 'WY']                                            # WY has no base-year rows
+    choropleths.plot_merged_state_maps(r18, r24, rates.rate_deltas(r24, r18, False))
+    fig = seen['fig']
+    assert seen['name'] == f'{choropleths.MERGED_STEM}.png'
+    data = [t for t in fig.data if not (t.colorscale and t.colorscale[0][1] == choropleths.NO_DATA_GREY)]
+    grey = [t for t in fig.data if t.colorscale and t.colorscale[0][1] == choropleths.NO_DATA_GREY]
+    assert len(data) == 15 and len(grey) == 10 and all(list(g.locations) == ['WY'] for g in grey)
+    domains = choropleths._geo_domains(fig, 5, 3)
+    labels = [a for a in fig.layout.annotations if a.name == 'row_label']
+    headers = [a for a in fig.layout.annotations if a.name == 'col_header']
+    assert [a.text.split('<br>')[0] for a in labels] == [f'<b>{c}</b>' for c in 'ABCDE']
+    for r, a in enumerate(labels, start=1):
+        y0, y1 = domains[(r, 1)][1]
+        assert a.y == pytest.approx((y0 + y1) / 2) and a.xanchor == 'right'
+    assert [h.text for h in headers] == [f'<b>{config.BASE_YEAR}</b>', f'<b>{config.END_YEAR}</b>',
+                                         f'<b>Change ({config.END_YEAR} − {config.BASE_YEAR})</b>']
+    for c, h in enumerate(headers, start=1):
+        (x0, x1), (_, y1) = domains[(1, c)]
+        assert h.x == pytest.approx((x0 + x1) / 2) and h.y > y1
+    for r in range(5):                                                         # per-row scales and colour bars
+        y18, y24, d = data[3 * r], data[3 * r + 1], data[3 * r + 2]
+        assert (y18.zmin, y18.zmax) == (y24.zmin, y24.zmax) and y24.zmax == pytest.approx(r24['rate_per_1000'].iloc[4 * r + 3])
+        assert not y18.showscale and y24.showscale and d.zmin == -d.zmax
+        y0, y1 = domains[(r + 1, 1)][1]
+        assert y24.colorbar.y == pytest.approx((y0 + y1) / 2) == pytest.approx(d.colorbar.y)
+    assert fig.layout.title.text.startswith(f'<b>Figure {style.MAP_FIG_START}.</b>')
