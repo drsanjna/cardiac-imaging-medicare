@@ -180,7 +180,7 @@ def plot_all_modalities_panel(state_rates_2023):
     fig_panel.update_layout(
         title=dict(text=f'<b>Supplemental Figure S6. Cardiac Imaging Rates by State ({config.END_YEAR}) — All Modalities</b>'
                         '<br><span style="font-size:13px">One green scale shared by all five maps (log10 of the rate per '
-                        '1,000 FFS beneficiaries; darker = higher rate), so shades are comparable between modalities. '
+                        '1,000 FFS beneficiaries; darker = higher rate), so shades are comparable between modalities.<br>'
                         'Green, not purple, because this scale differs from the per-modality scales of Figure 2.</span>',
                    font=dict(size=20), x=0.5, xanchor='center', y=0.95, yanchor='top'),
         height=740, width=1400, paper_bgcolor='white',
