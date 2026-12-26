@@ -127,8 +127,8 @@ def step_figure2(ctx):
 
 
 def step_state_maps(ctx):
-    """State rates for BASE_YEAR and END_YEAR, the modality maps (Figures 2–6, plus the merged 5 × 3 candidate), the ranked CTA-change figure and the S6 panel."""
-    print("Building Figures 2–6: State Choropleth Heatmaps...")
+    """State rates for BASE_YEAR and END_YEAR, the state maps (Figure 2), the ranked CTA-change figure and the S6 panel."""
+    print(f"Building Figure {style.MAP_FIG_NUM}: state rate maps...")
     con, df = ctx['con'], ctx['df_detail']
     ctx['state_ffs_end'] = enrollment.load_state_ffs(con, config.END_YEAR)
     ctx['state_ffs_base'] = enrollment.load_state_ffs(con, config.BASE_YEAR)
@@ -136,8 +136,7 @@ def step_state_maps(ctx):
     r_base = rates.compute_state_rates(df[df['year'] == config.BASE_YEAR], ctx['state_ffs_base'])
     ctx['state_rates_end'] = r_end
     deltas = rates.rate_deltas(r_end, r_base)
-    choropleths.plot_state_maps(r_base, r_end, deltas)
-    choropleths.plot_merged_state_maps(r_base, r_end, deltas)   # Figures 2–6 as one 5 × 3 figure (candidate)
+    choropleths.plot_merged_state_maps(r_base, r_end, deltas)   # Figure 2: five modalities, one row each
     ctx['tables'].update({f'state_rates_{config.BASE_YEAR}': r_base.set_index('state'),
                           f'state_rates_{config.END_YEAR}': r_end.set_index('state'),
                           'state_rate_change': deltas.set_index('state')})
@@ -145,7 +144,7 @@ def step_state_maps(ctx):
     disp = rates.state_rate_dispersion(deltas)
     ctx['tables']['state_rate_dispersion'] = disp
     ranked_change.plot_ranked_state_change(deltas, disp, config.END_YEAR, config.BASE_YEAR)
-    print(f"Figures 2–6, {style.RANKED_FIG_NUM} and S6 complete.\n")
+    print(f"Figures {style.MAP_FIG_NUM}, {style.RANKED_FIG_NUM} and S6 complete.\n")
 
 
 def step_comparator_maps(ctx):

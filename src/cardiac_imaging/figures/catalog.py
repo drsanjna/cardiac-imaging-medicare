@@ -1,6 +1,6 @@
 """Catalog of every output figure: file stem → label, section, title and caption (feeds the run gallery and PDF)."""
 from .. import config
-from ..style import (COMPARATOR_MAP_FIG_START, FFR_FIG_NUM, MAP_FIG_START, MARKET_SHARE_FIG_NUM, PROC_ORDER,
+from ..style import (COMPARATOR_MAP_FIG_START, FFR_FIG_NUM, MAP_FIG_NUM, MARKET_SHARE_FIG_NUM, PROC_ORDER,
                      RANKED_FIG_NUM, RATE_TRENDS_FIG_NUM, display_label)
 
 B, E = config.BASE_YEAR, config.END_YEAR
@@ -15,9 +15,6 @@ _SRC = {
     'market_share': (['figures.market_share:plot_figure2', 'analysis.rates:market_share_by_segment',
                       'analysis.rates:national_market_share', *_CLAIMS, 'pipeline:step_figure2'],
                      ['national_market_share']),
-    'maps': (['figures.choropleths:plot_state_maps', 'analysis.rates:compute_state_rates', 'analysis.rates:rate_deltas',
-              'loaders.enrollment:load_state_ffs', 'loaders.claims:load_detail', 'pipeline:step_state_maps'],
-             [f'state_rates_{B}', f'state_rates_{E}', 'state_rate_change']),
     'merged_maps': (['figures.choropleths:plot_merged_state_maps', 'analysis.rates:compute_state_rates', 'analysis.rates:rate_deltas',
                      'loaders.enrollment:load_state_ffs', 'loaders.claims:load_detail', 'pipeline:step_state_maps'],
                     [f'state_rates_{B}', f'state_rates_{E}', 'state_rate_change']),
@@ -69,29 +66,29 @@ def _src(kind):
     return dict(sources=code, tables=tables)
 
 
-_MAP_NUMBERS = {proc: MAP_FIG_START + i for i, proc in enumerate(PROC_ORDER)}   # Figures 2–6, same order as choropleths.py
 _COMP_MAP_NUMBERS = {label: COMPARATOR_MAP_FIG_START + i for i, label in enumerate(config.COMPARATORS)}   # empty when off
-_MAP_RANGE = f'{MAP_FIG_START}–{MAP_FIG_START + len(PROC_ORDER) - 1}'
+_MAP_LAYOUT = f'Same layout as one row of Figure {MAP_FIG_NUM}.'
 
 _COMPARATOR_MAP_FIGURES = {
     config.ICA_LABEL: dict(key='invasive_coronary_angiography', kind='ica_map',
                            title=f'Invasive coronary angiography: state rates {B} / {E} / change',
                            caption='Invasive coronary angiography (diagnostic catheterization with coronary angiography, CPT 93454–93461) '
                                    f'rate per 1,000 FFS beneficiaries by state in {B} and {E}, and the change (red = decrease, '
-                                   f'blue = increase). Same layout as Figures {_MAP_RANGE}. Territories excluded.'),
+                                   f'blue = increase). {_MAP_LAYOUT} Territories excluded.'),
     config.TAVR_LABEL: dict(key='tavr', kind='tavr_map',
                             title=f'TAVR: state rates {B} / {E} / change',
                             caption='Transcatheter aortic valve replacement (CPT 33361–33366) services per 1,000 FFS beneficiaries by state '
                                     f'in {B} and {E}, and the change. TAVR is usually billed by two co-surgeons, so services ≈ 2 × '
-                                    f'procedures. States with no {B} rows are grey. Same layout as Figures {_MAP_RANGE}.'),
+                                    f'procedures. States with no {B} rows are grey. {_MAP_LAYOUT}'),
     config.CACS_LABEL: dict(key='cacs', kind='cacs_map',
                             title=f'Coronary artery calcium score: state rates {B} / {E} / change',
                             caption=f'Coronary artery calcium score (CPT 75571) services per 1,000 FFS beneficiaries by state in {B} and {E}, '
-                                    f'and the change. States with no rows in a year (none, or suppressed) are grey. Same layout as Figures {_MAP_RANGE}.'),
+                                    f'and the change. States with no rows in a year (none, or suppressed) are grey. {_MAP_LAYOUT}'),
 }
 
-# Main-text order set by the user 2026-12-17: 1, the modality maps, (comparator maps), ranked CTA change, the CTA/TAVR/CACS
-# rate trends, FFR / FFR-CT, and the market-share figure last. Supplement: S1 all-provider density, S2 radiologist, S3
+# Main-text order set by the user 2026-12-17, with the five modality maps merged into one Figure 2 on 2026-12-26: 1, the
+# state maps, (comparator maps), ranked CTA change, the CTA/TAVR/CACS rate trends, FFR / FFR-CT, and the market-share
+# figure last (6 figures + Table 1 = 7 display items). Supplement: S1 all-provider density, S2 radiologist, S3
 # cardiologist, S4 forest, S5 partial regression, S6 all-modality panel.
 FIGURES = [
     dict(stem='figure1_decomposition', label='Figure 1', section='Main text',
@@ -102,16 +99,11 @@ FIGURES = [
                  + (' Comparators: invasive coronary angiography (CPT 93454–93461), TAVR (CPT 33361–33366; services ≈ 2 × '
                     'procedures, co-surgeon billing) and coronary artery calcium score (CPT 75571).' if config.COMPARATORS else ''),
          **_src('decomposition')),
-    *[dict(stem=f'figure{n}_{proc.lower().replace(" ", "_")}_state_maps', label=f'Figure {n}', section='Main text',
-           title=f'{display_label(proc)}: state rates {B} / {E} / change',
-           caption=f'{display_label(proc)} rate per 1,000 FFS beneficiaries by state in {B} and {E}, and the change '
-                   '(red = decrease, blue = increase). Territories excluded.', **_src('maps'))
-      for proc, n in _MAP_NUMBERS.items()],
-    dict(stem=f'figure{MAP_FIG_START}_state_maps_all_modalities', label=f'Figure {MAP_FIG_START} (merged)', section='Main text',
-         title=f'All five modalities: state rates {B} / {E} / change (Figures {_MAP_RANGE} as one figure)',
-         caption=f'Candidate replacement for Figures {_MAP_RANGE}: one row per modality (A–E), columns {B}, {E} and the change '
-                 f'({E} minus {B} rate per 1,000 FFS beneficiaries; red = decrease, blue = increase). The two rate maps in a row '
-                 'share one purple scale; scales differ between rows. Grey = no base-year rows. Territories excluded.',
+    dict(stem=f'figure{MAP_FIG_NUM}_state_rate_maps', label=f'Figure {MAP_FIG_NUM}', section='Main text',
+         title=f'State utilization rates by modality, {B} and {E}, and their change',
+         caption=f'One row per modality (A–E): rate per 1,000 FFS beneficiaries by state in {B} and {E}, and the change '
+                 f'({E} minus {B} rate; red = decrease, blue = increase). The two rate maps in a row share one purple scale; '
+                 'scales differ between rows. Grey = no base-year rows. Territories excluded.',
          **_src('merged_maps')),
     *[dict(stem=f'figure{n}_{spec["key"]}_state_maps', label=f'Figure {n}', section='Main text',
            title=spec['title'], caption=spec['caption'], **_src(spec['kind']))
@@ -167,8 +159,9 @@ FIGURES = [
                  'density slopes remain in the model table. Post hoc.', **_src('change')),
     dict(stem=f'figureS6_panel_all_modalities_{E}', label='Figure S6', section='Supplement',
          title=f'All modalities, {E} state rates',
-         caption=f'Composite of {E} state rates for all five modalities, one panel per modality, on one colour scale shared by all '
-                 'five maps (log10 of the rate per 1,000; tick labels in rates per 1,000), so shades are comparable between modalities.',
+         caption=f'Composite of {E} state rates for all five modalities, one panel per modality, on one green colour scale shared '
+                 'by all five maps (log10 of the rate per 1,000; tick labels in rates per 1,000), so shades are comparable between '
+                 f'modalities. Green rather than purple because this scale differs from the per-modality scales of Figure {MAP_FIG_NUM}.',
          **_src('panel')),
 ]
 

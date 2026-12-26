@@ -35,10 +35,10 @@ Open decisions live in [PENDING.md](PENDING.md).
 | Invasive coronary angiography (comparator, switched off) | 93454–93461 (diagnostic cath with coronary angiography) | — |
 | TAVR (comparator, switched off) | 33361–33366 (all access routes; bypass add-ons 33367–33369 excluded) | — |
 | Coronary artery calcium score, CACS (comparator, switched off) | 75571 | — |
-| Cardiac structural CT (Figure 8 context only) | 75572 (cardiac CT with contrast, no coronary CTA — the code a TAVR-planning CT may be billed under instead of 75574; 75573 congenital not plotted, ≤500/yr). Added 2026-11-11 | — |
-| Invasive FFR (Figure 9 context only) | 93571 (first vessel; add-on 93572 not counted). Added 2026-11-11 | — |
+| Cardiac structural CT (Figure 4 context only) | 75572 (cardiac CT with contrast, no coronary CTA — the code a TAVR-planning CT may be billed under instead of 75574; 75573 congenital not plotted, ≤500/yr). Added 2026-11-11 | — |
+| Invasive FFR (Figure 5 context only) | 93571 (first vessel; add-on 93572 not counted). Added 2026-11-11 | — |
 | Resting TTE (Figure 1 context column only) | 93303, 93304, 93306, 93307, 93308 (93305 listed in the definition, no rows); 93306 is ~95% of the volume. Added 2026-12-17 (user); never in market share, Table 1 or the totals | — |
-| FFR-CT (Figure 9 context only) | 0501T + 0504T through 2023, Category I 75580 from 2024 (0502T/0503T technical components not counted). Added 2026-11-11 | — |
+| FFR-CT (Figure 5 context only) | 0501T + 0504T through 2023, Category I 75580 from 2024 (0502T/0503T technical components not counted). Added 2026-11-11 | — |
 
 The comparators (ICA and TAVR added 2026-10-24, CACS 2026-11-02) were switched off by the user 2026-11-04
 (`config.INCLUDE_COMPARATORS`, env `CARDIAC_COMPARATORS=1` restores them). When on they appear only in Figure 1 and in
@@ -47,15 +47,15 @@ and the state summary stay imaging-only. Codes stable 2018–2024; 98–99%
 billed in facilities, so rows are the professional component. PCI codes (92920–92944) are not included.
 **TAVR services = 2 × procedures**: both heart-team physicians bill the same TAVR code (modifier 62), so cardiology
 bills ~49% of TAVR services and cardiac/thoracic/vascular surgery ~49% in every year (2024: 48,306 vs 47,862 of
-97,814; ratio within 3% of 1 every year, table `tavr_cosurgeon_check`). The PUF cannot pair the two lines, so Figure 8
+97,814; ratio within 3% of 1 every year, table `tavr_cosurgeon_check`). The PUF cannot pair the two lines, so Figure 4
 plots services ÷ 2 as TAVR procedures (`config.TAVR_SERVICES_PER_PROCEDURE`, user decision 2026-11-11). The comparator
 map (comparator maps, switched off) still shows services. Wyoming has no TAVR rows in 2018–2019 (none or suppressed); its
 2018 and change panels are grey.
 
 Codes deliberately or possibly out of scope (must be stated in Methods): resting TTE 93303–93308 (dropped from the modalities 2026-11-04; a Figure 1 context column since 2026-12-17), TEE 93312,
 CMR flow-mapping add-on 75565,
-calcium score 75571 (comparator / Figure 8 only), structural cardiac CT 75572 (Figure 8 only) and 75573, FFR-CT 0501T–0504T and 75580
-and invasive FFR 93571 (Figure 9 only); PET perfusion + metabolic 78432/78433,
+calcium score 75571 (comparator / Figure 4 only), structural cardiac CT 75572 (Figure 4 only) and 75573, FFR-CT 0501T–0504T and 75580
+and invasive FFR 93571 (Figure 5 only); PET perfusion + metabolic 78432/78433,
 metabolic/viability PET 78429/78459, and the absolute blood-flow add-on 78434 (an add-on to a perfusion study, so
 never counted as a separate study). PET codes set by the user on 2026-10-24 (PENDING.md, Resolved).
 
@@ -85,7 +85,7 @@ never counted as a separate study). PET codes set by the user on 2026-10-24 (PEN
   Figure S5: change-on-change by state, 2018→end year, shown as the partial-regression (added-variable) plot of the
   count model Δlog CTA ~ Δlog physicians + Δlog FFS (OLS, HC3 SEs); the Δ rate ~ Δ density slopes (with/without DC and MN)
   stay in the model table.
-  Figure 7 (10 with the comparator maps on): states ranked by Δ CTA rate per 1,000, 2018→end year, with median, IQR and P90/P10 of state rates per year.
+  Figure 3 (6 with the comparator maps on): states ranked by Δ CTA rate per 1,000, 2018→end year, with median, IQR and P90/P10 of state rates per year.
   Both axes share the FFS denominator, which fell ~11% (median state) as MA grew, so Δ density mostly reflects the
   shrinking denominator (median physician count +3.7%). The count model Δlog CTA ~ Δlog physicians + Δlog FFS removes
   that and is the one to interpret. Tables `workforce_cta_change_by_state`, `workforce_cta_change_models`.
@@ -94,18 +94,18 @@ never counted as a separate study). PET codes set by the user on 2026-10-24 (PEN
 | Output | Content |
 |---|---|
 | Figure 1 | Volume vs FFS enrollment vs rate, 2018–2024: resting-TTE context column first (leftmost, user 2026-12-17), then the five modalities (comparator columns only when switched on). Tables `national_volume_rates`, `change_summary` |
-| Figures 2–6 | State rate maps 2018 / 2024 / change, one per modality |
-| Figure 7 | States ranked by change in CTA rate per 1,000, 2018→2024, with per-year dispersion statistics (post hoc). Numbered 10 when the comparator maps (7–9: ICA, TAVR, CACS) are switched on |
-| Figure 8 | Cardiac CTA, TAVR procedures (services ÷ 2), standalone CACS and structural cardiac CT 75572: national rate per 1,000 FFS by year on one axis (loaded for this figure even with the comparators switched off). Table `tavr_cosurgeon_check` holds the cardiology/surgery split behind the ÷ 2 |
-| Figure 9 | Invasive FFR (93571) and FFR-CT (0501T/0504T, 75580 from 2024): national rate per 1,000 FFS by year (context for the CTA trend; table `ffr_rates`; moved from S6 to the main text by the user 2026-11-18; numbered 12 when the comparator maps are on) |
-| Figure 10 | Modality share by rural/urban × office/facility (last main-text figure since 2026-12-17; was Figure 2) |
+| Figure 2 | State rate maps 2018 / 2024 / change, all five modalities as rows A–E in one figure (the five separate map figures 2–6 were merged by the user 2026-12-26 for the journal's 8-display-item limit; each row keeps its own scale) |
+| Figure 3 | States ranked by change in CTA rate per 1,000, 2018→2024, with per-year dispersion statistics (post hoc). Numbered 6 when the comparator maps (3–5: ICA, TAVR, CACS) are switched on |
+| Figure 4 | Cardiac CTA, TAVR procedures (services ÷ 2), standalone CACS and structural cardiac CT 75572: national rate per 1,000 FFS by year on one axis (loaded for this figure even with the comparators switched off). Table `tavr_cosurgeon_check` holds the cardiology/surgery split behind the ÷ 2 |
+| Figure 5 | Invasive FFR (93571) and FFR-CT (0501T/0504T, 75580 from 2024): national rate per 1,000 FFS by year (context for the CTA trend; table `ffr_rates`; moved from S6 to the main text by the user 2026-11-18; numbered 8 when the comparator maps are on) |
+| Figure 6 | Modality share by rural/urban × office/facility (last main-text figure since 2026-12-17; was Figure 2, then 10) |
 | Table 1 | Specialty distribution (Cardiology / Radiology / Other) by modality |
 | Figure S1 | All-provider density vs CTA rate, NB fits (main-text Figure 8 until 2026-11-04) |
 | Figures S2–S3 | Radiologist and cardiologist density models (S3–S4 until 2026-12-17) |
 | Figure S4 | Forest plot of density IRRs, unadjusted vs adjusted (main-text Figure 9 until 2026-11-04; S2 until 2026-12-17) |
 | Figure S5 | Partial-regression plot of Δlog CTA on Δlog physicians, adjusted for Δlog FFS, 2018→2024 (post hoc) |
 
-| Figure S6 | 2024 state rates, all modalities, one panel each (unnumbered composite until 2026-12-17) |
+| Figure S6 | 2024 state rates, all modalities, one panel each, on one shared log10 green scale (unnumbered composite until 2026-12-17; per-panel purple scales until 2026-12-26) |
 
 ## Known limitations — check every claim against these
 - **Small-cell suppression**: the PUF omits provider × HCPCS × place-of-service rows with < 11 beneficiaries. Counts are

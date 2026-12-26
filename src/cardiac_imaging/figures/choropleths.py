@@ -1,5 +1,5 @@
-"""State choropleths: one 3-panel map per modality (Figures 2–6) and comparator, the five modalities merged into one
-figure (Figure 2, merged candidate), and the end-year all-modality panel (Figure S6, one shared log scale)."""
+"""State choropleths: Figure 2 (all five modalities, one row each: base year / end year / change), the comparator maps
+(same 3-panel layout, one per procedure, only when the comparators are on) and Figure S6 (end-year panel, shared log scale)."""
 import math
 import textwrap
 
@@ -9,7 +9,8 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from .. import config
-from ..style import CHORO_FONT, DELTA_SCALE, PROC_ORDER, PURPLE_SCALE, display_label, COMPARATOR_MAP_FIG_START, MAP_FIG_START
+from ..style import (CHORO_FONT, DELTA_SCALE, GREEN_SCALE, PROC_ORDER, PURPLE_SCALE, display_label, COMPARATOR_MAP_FIG_START,
+                     MAP_FIG_NUM)
 from .export import save_plotly
 
 _GEOS = dict(scope='usa', projection_type='albers usa',
@@ -29,24 +30,18 @@ COMPARATOR_MAPS = [(label, COMPARATOR_MAP_FIG_START + i, note)
                    for i, (label, note) in enumerate(n for n in _COMPARATOR_NOTES if n[0] in config.COMPARATORS)]   # empty when off
 ALL_STATES = sorted(config.STATE_ABBR_MAP.values())   # 50 states + DC
 PANEL_STEM = f'figureS6_panel_all_modalities_{config.END_YEAR}'   # Figure S6
-MERGED_STEM = f'figure{MAP_FIG_START}_state_maps_all_modalities'   # Figures 2–6 merged into one 5 × 3 figure
+MERGED_STEM = f'figure{MAP_FIG_NUM}_state_rate_maps'   # Figure 2: the five modalities, one row each
 ROW_LETTERS = 'ABCDE'
 LOG_TICKS = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100]   # candidate ticks for the shared log colour scale
 
 
 def map_stem(proc, fig_num):
-    """File stem of a state-map figure, e.g. figure4_spect_state_maps."""
+    """File stem of a comparator state-map figure, e.g. figure3_tavr_state_maps."""
     return f'figure{fig_num}_{proc.lower().replace(" ", "_")}_state_maps'
 
 
-def plot_state_maps(state_rates_2018, state_rates_2023, delta_df):
-    """One 3-panel map figure per modality, numbered from style.MAP_FIG_START (2–6) in PROC_ORDER."""
-    for idx, proc in enumerate(PROC_ORDER):
-        plot_one_state_map(proc, MAP_FIG_START + idx, state_rates_2018, state_rates_2023, delta_df)
-
-
 def plot_comparator_state_maps(label, fig_num, note, state_rates_2018, state_rates_2023, delta_df):
-    """A comparator's state map (Figures 10–12), same layout as Figures 3–7; a state with no rows in a year is grey."""
+    """A comparator's state map (Figures 3–5 when the comparators are on), one row of Figure 2's layout; a state with no rows in a year is grey."""
     for year, rates_ in [(config.BASE_YEAR, state_rates_2018), (config.END_YEAR, state_rates_2023)]:
         missing = sorted(set(ALL_STATES) - set(rates_.loc[rates_['procedure_category'] == label, 'state']))
         if missing:
@@ -56,10 +51,11 @@ def plot_comparator_state_maps(label, fig_num, note, state_rates_2018, state_rat
 
 
 def plot_one_state_map(proc, fig_num, state_rates_2018, state_rates_2023, delta_df, note='', grey_all_missing=False):
-    """Draw and save one 3-panel (base year / end year / change) state map for `proc`.
+    """Draw and save one 3-panel (base year / end year / change) state map for a comparator procedure `proc`.
 
-    States with end-year rows but none in the base year are grey on the base-year and change panels. With grey_all_missing, every
-    state of the 50 + DC without data in a panel is grey there (used for comparators with sparse coverage).
+    The five modalities are drawn together by plot_merged_state_maps (Figure 2); this single-row figure is used for the
+    comparators. States with end-year rows but none in the base year are grey on the base-year and change panels. With
+    grey_all_missing, every state of the 50 + DC without data in a panel is grey there (used for comparators with sparse coverage).
     """
     p2018 = state_rates_2018[state_rates_2018['procedure_category'] == proc]
     p2023 = state_rates_2023[state_rates_2023['procedure_category'] == proc]
@@ -132,7 +128,7 @@ def plot_one_state_map(proc, fig_num, state_rates_2018, state_rates_2023, delta_
         height=height, width=1500, paper_bgcolor='white',
         margin=dict(l=10, r=10, t=95, b=20 + 20 * len(note_lines) if note else 20),
     )
-    if note:   # footnote under the maps (wrapped), so the header matches Figures 3–7
+    if note:   # footnote under the maps (wrapped), so the header matches Figure 2
         fig.add_annotation(text='<br>'.join(note_lines), x=0.5, y=-0.04, xref='paper', yref='paper',
                            yanchor='top', showarrow=False, font=dict(size=13))
     # width 1500 × scale 3 = 4500 px ≈ 300 DPI at a 15-inch print width
@@ -172,7 +168,7 @@ def plot_all_modalities_panel(state_rates_2023):
             continue
         fig_panel.add_trace(go.Choropleth(
             locations=pdata['state'], z=np.log10(pdata['rate_per_1000']), customdata=pdata['rate_per_1000'],
-            locationmode='USA-states', colorscale=PURPLE_SCALE, zmin=zmin, zmax=zmax,
+            locationmode='USA-states', colorscale=GREEN_SCALE, zmin=zmin, zmax=zmax,
             colorbar=dict(title='Rate/1K<br>(log scale)', len=0.45, thickness=14, x=0.98, y=0.27,
                           tickvals=tickvals, ticktext=ticktext, tickfont=CHORO_FONT),
             marker_line_color='white', marker_line_width=0.5,
@@ -183,8 +179,9 @@ def plot_all_modalities_panel(state_rates_2023):
     fig_panel.update_annotations(font=dict(size=18))
     fig_panel.update_layout(
         title=dict(text=f'<b>Supplemental Figure S6. Cardiac Imaging Rates by State ({config.END_YEAR}) — All Modalities</b>'
-                        '<br><span style="font-size:13px">One colour scale shared by all five maps (log10 of the rate per '
-                        '1,000 FFS beneficiaries; darker = higher rate), so shades are comparable between modalities.</span>',
+                        '<br><span style="font-size:13px">One green scale shared by all five maps (log10 of the rate per '
+                        '1,000 FFS beneficiaries; darker = higher rate), so shades are comparable between modalities. '
+                        'Green, not purple, because this scale differs from the per-modality scales of Figure 2.</span>',
                    font=dict(size=20), x=0.5, xanchor='center', y=0.95, yanchor='top'),
         height=740, width=1400, paper_bgcolor='white',
         margin=dict(l=10, r=10, t=130, b=20),
@@ -203,8 +200,8 @@ def _geo_domains(fig, rows, cols):
     return out
 
 
-def plot_merged_state_maps(state_rates_2018, state_rates_2023, delta_df, fig_num=MAP_FIG_START):
-    """One figure with every modality's base-year / end-year / change maps as rows (5 × 3), replacing Figures 2–6.
+def plot_merged_state_maps(state_rates_2018, state_rates_2023, delta_df, fig_num=MAP_FIG_NUM):
+    """Figure 2: every modality's base-year / end-year / change maps as rows (5 × 3) in one figure.
 
     Each row keeps its own scales (the two rate maps share one purple scale; the change map has its own diverging scale
     centred at zero), because the modalities differ by two orders of magnitude. Row labels (A–E, modality), column headers
@@ -268,7 +265,7 @@ def plot_merged_state_maps(state_rates_2018, state_rates_2023, delta_df, fig_num
     fig.update_geos(**_GEOS)
     fig.update_layout(
         title=dict(
-            text=(f'<b>Figure {fig_num}.</b> Cardiac imaging rate per 1,000 FFS beneficiaries by state — all five modalities<br>'
+            text=(f'<b>Figure {fig_num}.</b> State utilization rates by modality, {config.BASE_YEAR} and {config.END_YEAR}, and their change<br>'
                   f'<span style="font-size:13px">Rows: one modality each; its {config.BASE_YEAR} and {config.END_YEAR} maps '
                   'share one purple scale (darker = higher rate); scales differ between rows.<br>'
                   'Change panel: red = decrease, blue = increase, white = no change; grey = no base-year rows. '

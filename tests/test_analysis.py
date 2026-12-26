@@ -330,6 +330,7 @@ def test_all_modalities_panel_shares_one_log_scale(monkeypatch):
     choropleths.plot_all_modalities_panel(r)
     traces = seen['fig'].data
     assert len(traces) == 5
+    assert all(t.colorscale[-1][1] == style.GREEN_SCALE[-1][1] for t in traces)   # green, not the Figure 2 purple
     zmin, zmax = traces[0].zmin, traces[0].zmax
     assert zmin == pytest.approx(np.log10(r['rate_per_1000'].min())) and zmax == pytest.approx(np.log10(r['rate_per_1000'].max()))
     assert all(t.zmin == zmin and t.zmax == zmax for t in traces)
@@ -379,4 +380,4 @@ def test_merged_state_maps_rows_align_with_labels(monkeypatch):
         assert not y18.showscale and y24.showscale and d.zmin == -d.zmax
         y0, y1 = domains[(r + 1, 1)][1]
         assert y24.colorbar.y == pytest.approx((y0 + y1) / 2) == pytest.approx(d.colorbar.y)
-    assert fig.layout.title.text.startswith(f'<b>Figure {style.MAP_FIG_START}.</b>')
+    assert fig.layout.title.text.startswith(f'<b>Figure {style.MAP_FIG_NUM}.</b>')
