@@ -381,3 +381,19 @@ def test_merged_state_maps_rows_align_with_labels(monkeypatch):
         y0, y1 = domains[(r + 1, 1)][1]
         assert y24.colorbar.y == pytest.approx((y0 + y1) / 2) == pytest.approx(d.colorbar.y)
     assert fig.layout.title.text.startswith(f'<b>Figure {style.MAP_FIG_NUM}.</b>')
+
+
+def test_market_share_figure_has_no_group_labels(monkeypatch):
+    """Figure 6 names the modalities themselves (CTA + CMR + PET); the Advanced/Traditional group words were dropped by the user 2026-12-27."""
+    import matplotlib
+    matplotlib.use('Agg')
+    from cardiac_imaging.figures import market_share
+    seen = {}
+    monkeypatch.setattr(market_share, 'save_pub_fig', lambda fig, *a, **k: seen.update(fig=fig))
+    years = list(range(config.BASE_YEAR, config.END_YEAR + 1))
+    pct = pd.DataFrame({p: [20.0] * len(years) for p in PROC_ORDER}, index=pd.Index(years, name='year'))
+    market_share.plot_figure2({seg: pct for seg in market_share.SEGMENTS})
+    texts = [t.get_text() for t in seen['fig'].findobj(matplotlib.text.Text)]
+    joined = ' '.join(texts).lower()
+    assert 'advanced' not in joined and 'traditional' not in joined
+    assert any('CTA + CMR + PET share (%)' == t for t in texts)

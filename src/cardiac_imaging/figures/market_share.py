@@ -21,7 +21,7 @@ MARKET_SHARE_STEM = f'figure{MARKET_SHARE_FIG_NUM}_market_share'
 
 
 def plot_figure2(market_data):
-    """Draw and save the market-share figure (stacked share per setting with advanced-modality insets)."""
+    """Draw and save the market-share figure (stacked share per setting with CTA/CMR/PET zoom insets)."""
     fig = plt.figure(figsize=(18, 14))
     outer_gs = gridspec.GridSpec(2, 2, hspace=0.35, wspace=0.3,
                                  left=0.06, right=0.94, top=0.90, bottom=0.06)
@@ -66,12 +66,12 @@ def plot_figure2(market_data):
         ax_inset.set_ylim(0, max(y_stack_adv.max() * 1.35, 0.5))
         ax_inset.set_xlim(years.min(), years.max())
         ax_inset.set_xlabel('Year', fontsize=12)
-        ax_inset.set_ylabel('Advanced Share (%)', fontsize=11)
+        ax_inset.set_ylabel('CTA + CMR + PET share (%)', fontsize=11)
         ax_inset.set_xticks(years)
         ax_inset.tick_params(labelsize=10)
         ax_inset.yaxis.set_major_formatter(mticker.FuncFormatter(lambda x, _: f'{x:.2f}'))
         ax_inset.grid(True, alpha=0.2)
-        ax_inset.set_title('Zoom: Advanced Modalities (CTA + CMR + PET)', fontsize=10,
+        ax_inset.set_title('Zoom: CTA + CMR + PET', fontsize=10,
                            fontstyle='italic', color='#555555', pad=4)
 
         if idx == 0:
@@ -89,6 +89,6 @@ def plot_figure2(market_data):
                  fontsize=15, fontweight='bold', y=0.97)
     fig.text(0.06, 0.015,
              'Shaded bands = each modality’s share of the combined volume of the five studied modalities. '
-             'Bold labels on insets = advanced-modality share in first and last year.',
+             'Bold labels on insets = combined CTA + CMR + PET share in first and last year.',
              fontsize=10, color='#555555')
     save_pub_fig(fig, MARKET_SHARE_STEM, config.TIFF_PANEL_DPI)
