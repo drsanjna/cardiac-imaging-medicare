@@ -2,6 +2,93 @@
 
 One entry per push to `main`, newest first — written automatically by `scripts/work_log.py` from commit messages, the diff and the test run.
 
+## 2026-12-28 22:47 UTC — 15 commits (`feaf6b2..7250de3`)
+
+### What was done
+
+- **Move the FFR / FFR-CT figure from the supplement (S6) to the main text as Figure 10** (`7bc1822`)
+  - The user wants the invasive FFR and FFR-CT rates next to Figures 8 and 9 rather than in the supplement. The figure is now Figure 10 (14 when the comparator maps are switched on), after the ranked CTA-change figure; file stem figure10_ffr_ffrct_rates. Numbering lives in style.FFR_FIG_NUM so the catalog, pipeline manifest and tests agree.
+  - No data change; STUDY.md and PENDING.md updated.
+- **Figure 1: add resting transthoracic echo (CPT 93303–93308) as a context column** (`7071b51`)
+  - A sixth Figure 1 column shows annual volume, FFS enrollment and rate per 1,000 for resting TTE (93303, 93304, 93306, 93307, 93308; 93305 is listed because the user's definition names it but has no rows), so the stress-echo decline can be read against the far larger resting-echo volume (7.76 M → 7.25 M services, rate +6.8%).
+  - Resting TTE is a context series only (config.FIG1_CONTEXT), loaded like the comparators and kept out of the modality definitions, market share, Table 1, the Traditional/Advanced totals and the state maps. It appears in the change_summary and national_volume_rates tables after the five modalities; every pinned modality number is unchanged.
+  - Figure 1's title drops "Decomposing Procedure Volume" to match the manuscript's new "volume, enrollment and rate trends" wording; the footnote and catalog caption say the column is context, not a sixth modality.
+  - Tests: synthetic rows for 93306, loader/config/change-summary/pipeline checks that the column sits after the modalities and nowhere else, and the real-data pin for its +6.8% rate change. STUDY.md documents the column.
+  - Run: 2026-12-17_140830_7bc1822-dirty_resting-tte-fig1.
+- **Figure 1: resting TTE becomes the leftmost column** (`03ee2b9`)
+  - The resting transthoracic echo context column (CPT 93303–93308) now comes first in Figure 1, ahead of the five ischaemic-testing modalities, as the user asked; the comparators (when switched on) stay last.
+  - The same order applies to the change_summary and national_volume_rates tables. No number changes; only the row and column order.
+  - Tests for the Figure 1 order, the change summary and the pipeline tables updated to the new order; STUDY.md and the test README follow.
+- **Renumber the figures: maps follow Figure 1, market share moves last, forest plot becomes S4** (`e686fe6`)
+  - Main text now runs: Figure 1 (volume / enrollment / rate), Figures 2–6 (the five modality state maps), Figure 7 (states ranked by change in CTA rate), Figure 8 (CTA / TAVR / CACS / structural CT rates), Figure 9 (invasive FFR and FFR-CT), Figure 10 (modality share by setting, previously Figure 2). The comparator maps, when switched on, follow the modality maps and push the later numbers up by three.
+  - Supplement: S1 all-provider density, S2 radiologist density (was S3), S3 cardiologist density (was S4), S4 forest plot (was S2), S5 partial regression, S6 the all-modality state panel (previously an unnumbered composite).
+  - Every number now derives from style.py (MAP_FIG_START, RANKED_FIG_NUM, RATE_TRENDS_FIG_NUM, FFR_FIG_NUM, MARKET_SHARE_FIG_NUM), so file stems, in-plot titles, the catalog, the gallery and the PDF stay in step.
+  - No analysis change: tables and pinned numbers are untouched. Order set by the user 2026-12-17.
+- **Figure 7: say what the dashed line is — the median of the state differences** (`fd65b4b`)
+  - The annotation now reads "median of the state differences: +3.81 per 1,000", the x-axis says "absolute difference … 2024 minus 2018", and the catalog caption spells out that each state counts once and that this is not the change in the median state rate (0.87 → 4.20, +3.3). The manuscript's Figure 7 legend says the same. No numbers change.
+- **Figure 7: add a key saying the state labels read "2018 rate → 2024 rate"** (`b8c918b`)
+  - A falling state such as Wyoming is labelled "0.5 → 0.1" with its stem pointing left, which read as contradictory; the key at the top-left of the axes states the convention. No numbers change.
+- **Merge the five state-map figures into one candidate Figure 2 and put S6 on one shared log scale** (`d31c0ec`)
+  - New `plot_merged_state_maps` draws all five modalities as rows (A–E) of base year / end year / change maps in one 5 × 3 figure (`figure2_state_maps_all_modalities`), a candidate to replace Figures 2–6 under the journal's 8-display-item limit. Row labels, column headers and colour bars are positioned from the subplot domains read back from the layout, so they line up with the maps (the earlier mock-up stacked PNGs and its labels drifted).
+  - Each row keeps its own scales (the two rate maps share one purple scale; the change map has its own diverging scale), because the modalities differ by two orders of magnitude. Grey = no base-year rows, as in Figures 2–6.
+  - Figure S6 now uses one colour scale shared by all five maps, log10 of the rate with tick labels in rates per 1,000, so shades are comparable between modalities while the low-rate maps stay readable (a shared linear scale would leave CTA and CMR uniformly pale next to SPECT). Previously each panel had its own scale but only one colour bar was shown, which was misleading.
+  - Figures 2–6 are unchanged and still produced; the merged figure is catalogued as "Figure 2 (merged)" until the user decides whether it replaces them (that renumbering would follow separately).
+  - Tests cover the shared log scale (same zmin/zmax on every trace, ticks in rate units, zero rates skipped) and the merged layout (15 map traces + grey layers, row labels centred on their row's domain, column headers over the top row, per-row scales and colour-bar positions). The catalog count pin goes from 16 to 17 figures.
+- **Figure 2 is now the single state-map figure; Figures 3–6 renumbered; S6 recoloured green** (`8a73458`)
+  - The five per-modality map figures (old Figures 2–6) are no longer produced. The merged 5 × 3 figure built in the previous commit is Figure 2, "State utilization rates by modality, 2018 and 2024, and their change" (figure2_state_rate_maps), so the main text has 6 figures + Table 1 = 7 display items (journal limit 8).
+  - Everything after it moves up by four: ranked CTA change is Figure 3, the CTA / TAVR / CACS / structural-CT rates Figure 4, FFR / FFR-CT Figure 5, market share Figure 6. All numbers derive from style.MAP_FIG_NUM (was MAP_FIG_START), so stems, titles, captions and the comparator-map numbering (3–5 when switched on) follow.
+  - plot_state_maps is removed; plot_one_state_map stays for the comparator maps, which now describe themselves as one row of Figure 2's layout.
+  - Figure S6 uses a green sequential scale (style.GREEN_SCALE) instead of purple: it is the one figure on a shared log10 scale across modalities, and a different hue keeps it from being read on Figure 2's per-row purple scales.
+  - Tests: catalog count 17 → 12 figures (+ comparators), the interactive-copy check points at the new stem, and the S6 test asserts the green scale. STUDY.md's output table and context-figure numbers updated. READMEs regenerated.
+- **Figure S6: wrap the subtitle onto two lines** (`2a5c4c3`)
+  - The one-line subtitle explaining the shared green log scale ran off both edges at the figure's 1,400 px width in the first renumbered run; it is now two lines. No data or layout change.
+- **Figure 6: name the modalities instead of "Advanced" on the inset axes and footer** (`60ebf08`)
+  - The zoom insets now read "CTA + CMR + PET share (%)" and the footer "combined CTA + CMR + PET share"; the Advanced/Traditional group words were dropped from the manuscript by the user on 2026-12-27, so the figure follows.
+  - New test asserts no "advanced"/"traditional" text remains in the figure and the new axis label is present.
+- **National totals keep unknown-RUCA rows so Figure 1 and Table 1 agree** (`8d6db47`)
+  - national_trend now sums every cardiac row of the detail extract; before, it was built from the segment aggregates, which drop providers with unknown RUCA, so Figure 1, every national rate and the change summary were up to 0.1% below Table 1 (2024 CTA 195,944 vs 196,120; CMR 52,829 vs 52,862). STUDY.md said unknown RUCA is dropped from segment analyses only; the code now matches it (user decision 2026-12-27, PENDING item 13).
+  - Impact: 2024 CTA 196,120 services (5.90 per 1,000, +277.5% vs +277.9%); 2018 CTA 59,400; CMR 52,862; all other pinned change percentages unchanged to one decimal. Pins in test_real_data updated; a synthetic test asserts the national series equals the full detail total and exceeds the segment total.
+  - Manuscript volumes and percentages regenerated from run 2026-12-27_213043_2a5c4c3-dirty_national-trend-all-ruca.
+- **Keep manuscript drafts out of the repo; note the uncited references were removed** (`2aed7c6`)
+  - docs/drafts/ is ignored: manuscript text is edited in the Google Doc and should not be published with the code.
+  - PENDING item 12: records that references 23–27 were deleted on 2026-12-28 at the user's request; the figure-order question stays open.
+- **Figures carry no titles or footnotes; grey no-data states; single enrollment panel** (`0db0d9a`)
+  - Every figure drops its in-image title, source line and footnote: the manuscript legends now carry them. P values are written "P", spelling is American ("labeled").
+  - Figure 1: the shaded areas under the series are gone (the y axes do not start at zero, so the shading exaggerated SPECT's fall); national FFS enrollment is one panel across the row instead of a copy in every column; the rows are labelled "Billed services" and "Services per 1000 FFS beneficiaries"; first/last-year labels sit clear of the line.
+  - Figures 2 and S6: every state with no rows for a modality in a year is grey on that panel (Montana and Wyoming for PET were pale blue, which read as a low rate).
+  - Figure 4: y axis "Rate per 1000 FFS beneficiaries" (three of the four series are services, not procedures).
+  - Figure 5: a dashed marker and note at the 2024 FFR-CT code change (CPT 75580 replaces 0501T/0504T).
+  - Figure 6: inset labels use one decimal and no longer overlap the y axis; the "Zoom" inset title is gone.
+  - Figures S1-S3: the stats box says "providers" / "radiologists" / "cardiologists" (124 of the 3,223 CTA billers are outside radiology and cardiology). S4 forest plot: plain "IRR  P value" header.
+  - Tests updated for the new behaviour (no titles, grey traces on every map panel, the code-change marker). READMEs regenerated.
+- **State with no rows in a year has no rate change (missing, not zero)** (`0dc44be`)
+  - `rates.rate_deltas` no longer fills a missing year with 0: a state absent from a modality's rows in 2018 or 2024 keeps NaN in `state_rate_change` and is grey on Figure 2's change map, left out of that year's dispersion statistics and out of the ranked CTA chart.
+  - Why: an absent state means every provider row was suppressed (fewer than 11 beneficiaries) or there was no program, not zero services; filling 0 counted the 2018 PET and CMR gaps as increases (the manuscript said CMR rose in 49 of 51 and PET in 40 of 49; the measurable counts are 46 of 48 and 33 of 39).
+  - Real-data pin added for the per-modality counts; synthetic tests cover the NaN delta and the dispersion row count. STUDY.md records the user decision (2026-12-28). Work from the side chat "Number exposure investigation".
+- **Merge remote-tracking branch 'origin/main'** (`7250de3`)
+
+### Where the changes landed
+
+| Area | Files | + lines | − lines |
+|---|---|---|---|
+| code: analysis | 1 | 9 | 6 |
+| code: core | 4 | 84 | 56 |
+| code: db | 1 | 4 | 4 |
+| code: figures | 10 | 350 | 243 |
+| code: loaders | 2 | 5 | 4 |
+| docs | 2 | 69 | 22 |
+| repo root | 1 | 3 | 0 |
+| tests | 9 | 235 | 44 |
+
+### Impact on the code
+
+- New functions (16): `src/cardiac_imaging/figures/choropleths.py: _geo_domains`, `src/cardiac_imaging/figures/choropleths.py: plot_merged_state_maps`, `src/cardiac_imaging/figures/choropleths.py: shared_log_scale`, `src/cardiac_imaging/figures/decomposition.py: _fmt`, `src/cardiac_imaging/figures/decomposition.py: _series`, `tests/test_analysis.py: _five_modality_rates`, `tests/test_analysis.py: test_all_modalities_panel_shares_one_log_scale`, `tests/test_analysis.py: test_change_summary_places_resting_tte_first_and_comparators_last`, `tests/test_analysis.py: test_market_share_figure_has_no_group_labels`, `tests/test_analysis.py: test_merged_state_maps_rows_align_with_labels`, `tests/test_analysis.py: test_rate_deltas_keep_missing_states_missing_by_default`, `tests/test_analysis.py: test_shared_log_scale_ignores_zero_rates`, `tests/test_analysis.py: test_state_rate_dispersion_leaves_out_states_missing_a_year`, `tests/test_config.py: test_resting_tte_is_a_figure1_context_column_only`, `tests/test_loaders.py: test_fig1_context_loads_resting_tte`, `tests/test_real_data.py: test_state_change_counts_treat_missing_years_as_unmeasurable`
+- Removed functions (2): `src/cardiac_imaging/figures/choropleths.py: plot_state_maps`, `tests/test_analysis.py: test_rate_deltas_can_keep_missing_states_missing`
+
+### Tests
+
+✅ 179 passed, 0 failed, 0 skipped.
+
 ## 2026-11-18 21:16 UTC — 8 commits (`ad488ef..3c20dc7`)
 
 ### What was done
