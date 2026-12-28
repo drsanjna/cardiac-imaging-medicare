@@ -19,6 +19,7 @@ CODES = {'Stress Echo': '93351', 'SPECT MPI': '78452', 'Cardiac CTA': '75574', '
 FFRCT_END_CODE = '75580'         # FFR-CT moves to its Category I code in the end year (exercises the code switch)
 NO_CACS_END = {'ME'}             # CACS rows missing in the end year (exercises grey no-data panels)
 NO_TAVR_2018 = {'VT'}            # TAVR rows only from 2019 (exercises blank-state handling on the map)
+NO_PET_2018 = {'NH'}             # Cardiac PET rows only from 2019 (a modality state with no base-year rows: no delta, not 0)
 BASE, END = config.BASE_YEAR, config.END_YEAR
 YEARS = list(range(BASE, END + 1))
 
@@ -45,6 +46,8 @@ def claims_frame(seed=7):
                         'other': ['Stress Echo', 'Resting TTE']}[kind]
                 for mod in mods:
                     if mod == 'TAVR' and year == 2018 and st in NO_TAVR_2018:
+                        continue
+                    if mod == 'Cardiac PET' and year == BASE and st in NO_PET_2018:
                         continue
                     if mod == 'CACS' and year == END and st in NO_CACS_END:
                         continue

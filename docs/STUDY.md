@@ -67,6 +67,9 @@ never counted as a separate study). PET codes set by the user on 2026-10-24 (PEN
 - **Rural/urban**: rendering provider's ZIP RUCA, ≤ 3 urban, > 3 rural; unknown RUCA dropped from segment analyses only.
   National totals (Figure 1, rates, change summary) keep every row, so they equal Table 1 (user decision 2026-12-27; before that the national trend was built from the segment aggregates and was ≤ 0.1% low).
 - **Setting**: `Place_Of_Srvc` F (facility) / O (office).
+- **State with no rows in a year**: left missing in `state_rate_change` (no delta, grey on the change map, out of that
+  year's dispersion statistics and of the "rose in x of y states" counts), never filled with 0: an absent state means
+  every provider row was suppressed or there was no program (user 2026-12-28; before that 2018 PET/CMR gaps counted as increases).
 
 ## Models (Figures S1–S4; moved to the supplement 2026-11-04; S2/S3 = radiologist/cardiologist density, S4 = forest since 2026-12-17)
 - Unit: state (≤ 51). Outcome: END_YEAR (2024) CTA service count. Offset: log state FFS enrollment. Family: negative binomial

@@ -15,7 +15,7 @@ def plot_ranked_state_change(deltas, dispersion, end_year, base_year, proc='Card
     state rates in each year (median, IQR, P90/P10) sits in a box in the empty lower-right corner.
     """
     fname = fname or f'figure{RANKED_FIG_NUM}_cta_state_ranked_change'
-    d = (deltas[deltas['procedure_category'] == proc]
+    d = (deltas[deltas['procedure_category'] == proc].dropna(subset=['rate_delta'])   # a state missing a year has no change to rank
          .sort_values('rate_delta', ascending=True).reset_index(drop=True))      # largest change at the top
     y = np.arange(len(d))
     x = d['rate_delta'].values

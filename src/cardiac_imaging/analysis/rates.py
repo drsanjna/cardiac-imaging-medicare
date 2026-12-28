@@ -90,11 +90,13 @@ def compute_state_rates(df_detail_sub, state_ffs_lookup):
     return sp
 
 
-def rate_deltas(rates_end, rates_base, missing_as_zero=True, y1=config.END_YEAR, y0=config.BASE_YEAR):
+def rate_deltas(rates_end, rates_base, missing_as_zero=False, y1=config.END_YEAR, y0=config.BASE_YEAR):
     """Outer-join end-year and base-year state rates (columns rate_per_1000_<y1>, rate_per_1000_<y0>); rate_delta = end − base.
 
-    missing_as_zero=False keeps a state with no rows in one year as missing (no delta) instead of treating it as 0 —
-    for procedures where an absent state means suppressed or no program, not zero use.
+    A state with no rows in one year stays missing (NaN rate, no delta): in the PUF an absent state means every provider
+    row was suppressed (< 11 beneficiaries) or there was no program, not zero use, so counting it as 0 would turn an
+    unmeasurable state into an "increase" (user 2026-12-28; PET and CMR had such states). missing_as_zero=True restores
+    the old fill-with-0 behaviour.
     """
     delta_df = rates_end[['state', 'procedure_category', 'rate_per_1000']].merge(
         rates_base[['state', 'procedure_category', 'rate_per_1000']],
@@ -119,15 +121,16 @@ def state_summary_table(state_rates):
 def state_rate_dispersion(deltas, procs=None, y0=config.BASE_YEAR, y1=config.END_YEAR):
     """Spread of state rates per modality and year: median, IQR (Q1–Q3), P10, P90 and the P90/P10 ratio.
 
-    `deltas` is rate_deltas() output, so both years cover the same states. The P90/P10 ratio is the usual
-    geographic-variation summary (Wennberg); it is NaN when P10 is 0.
+    `deltas` is rate_deltas() output; a state with no reported services in a year is missing there and is left out of
+    that year's statistics and `states` count. The P90/P10 ratio is the usual geographic-variation summary (Wennberg);
+    it is NaN when P10 is 0.
     """
     procs = procs or sorted(deltas['procedure_category'].unique())
     rows = []
     for proc in procs:
         sub = deltas[deltas['procedure_category'] == proc]
         for year in (y0, y1):
-            r = sub[f'rate_per_1000_{year}'].astype(float)
+            r = sub[f'rate_per_1000_{year}'].astype(float).dropna()   # no rows that year: not measurable
             q1, med, q3 = r.quantile([0.25, 0.5, 0.75])
             p10, p90 = r.quantile([0.10, 0.90])
             rows.append({'procedure_category': proc, 'year': year, 'states': int(len(r)), 'median': med,

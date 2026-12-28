@@ -135,7 +135,7 @@ def step_state_maps(ctx):
     r_end = rates.compute_state_rates(df[df['year'] == config.END_YEAR], ctx['state_ffs_end'])
     r_base = rates.compute_state_rates(df[df['year'] == config.BASE_YEAR], ctx['state_ffs_base'])
     ctx['state_rates_end'] = r_end
-    deltas = rates.rate_deltas(r_end, r_base)
+    deltas = rates.rate_deltas(r_end, r_base, missing_as_zero=False)   # a state with no rows in a year has no delta
     choropleths.plot_merged_state_maps(r_base, r_end, deltas)   # Figure 2: five modalities, one row each
     ctx['tables'].update({f'state_rates_{config.BASE_YEAR}': r_base.set_index('state'),
                           f'state_rates_{config.END_YEAR}': r_end.set_index('state'),
