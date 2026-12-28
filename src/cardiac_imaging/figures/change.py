@@ -9,8 +9,8 @@ from .export import save_pub_fig
 
 
 def _p(p):
-    """'p<0.001' or 'p=0.012'."""
-    return 'p<0.001' if p < 0.001 else f'p={p:.3f}'
+    """'P<0.001' or 'P=0.012'."""
+    return 'P<0.001' if p < 0.001 else f'P={p:.3f}'
 
 
 def plot_change_partial_regression(pr, fits, end_year, base_year, fname='figureS5_cta_change_partial_regression'):
@@ -49,8 +49,5 @@ def plot_change_partial_regression(pr, fits, end_year, base_year, fname='figureS
     ax.legend(fontsize=10, framealpha=0.9, loc='lower right')
     ax.tick_params(labelsize=10)
     ax.grid(True, alpha=0.2, linewidth=0.5)
-    ax.set_title(f'Supplemental Figure S5. Change in CTA Services vs Change in Radiologist + Cardiologist Numbers, '
-                 f'{base_year}→{end_year}\nPartial regression, adjusted for change in FFS enrollment',
-                 fontsize=13, fontweight='bold', pad=12)
-    plt.tight_layout()
+    plt.tight_layout()   # no in-image title: the manuscript legend carries it (user 2026-12-28)
     save_pub_fig(fig, fname, config.TIFF_LINEART_DPI)

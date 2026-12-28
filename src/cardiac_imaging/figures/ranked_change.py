@@ -10,12 +10,12 @@ from .export import save_pub_fig
 def plot_ranked_state_change(deltas, dispersion, end_year, base_year, proc='Cardiac CTA', fname=None):
     """Horizontal lollipop chart: states on the y-axis sorted by Δ rate, Δ rate per 1,000 on the x-axis.
 
-    Each lollipop is labelled "base → end" rate; the dashed line is the median of the 51 absolute differences (end − base
+    Each lollipop is labeled "base → end" rate; the dashed line is the median of the 51 absolute differences (end − base
     rate per 1,000, unweighted by population; not the change in the median rate), and the dispersion of
     state rates in each year (median, IQR, P90/P10) sits in a box in the empty lower-right corner.
     """
     fname = fname or f'figure{RANKED_FIG_NUM}_cta_state_ranked_change'
-    d = (deltas[deltas['procedure_category'] == proc]
+    d = (deltas[deltas['procedure_category'] == proc].dropna(subset=['rate_delta'])   # a state missing a year has no change to rank
          .sort_values('rate_delta', ascending=True).reset_index(drop=True))      # largest change at the top
     y = np.arange(len(d))
     x = d['rate_delta'].values
@@ -56,7 +56,5 @@ def plot_ranked_state_change(deltas, dispersion, end_year, base_year, proc='Card
     ax.text(0.98, 0.03, '\n'.join(lines), transform=ax.transAxes, fontsize=8.5, ha='right', va='bottom',
             fontfamily='monospace',
             bbox=dict(boxstyle='round,pad=0.5', facecolor='white', edgecolor='#cccccc', alpha=0.95))
-    ax.set_title(f'Figure {RANKED_FIG_NUM}. States Ranked by Change in {proc} Rate, {base_year}→{end_year}',
-                 fontsize=12, fontweight='bold', pad=10)
-    plt.tight_layout()
+    plt.tight_layout()   # no in-image title: the manuscript legend carries it (user 2026-12-28)
     save_pub_fig(fig, fname, config.TIFF_LINEART_DPI)

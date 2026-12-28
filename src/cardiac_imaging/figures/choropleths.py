@@ -175,18 +175,18 @@ def plot_all_modalities_panel(state_rates_2023):
             showscale=(i == 0),
             hovertemplate='<b>%{location}</b><br>Rate: %{customdata:.2f}/1K<extra></extra>',
         ), row=row, col=col)
+        missing = sorted(set(ALL_STATES) - set(pdata['state']))   # no reported services: grey, not the palest green
+        if missing:
+            fig_panel.add_trace(go.Choropleth(
+                locations=missing, z=[0] * len(missing), locationmode='USA-states',
+                colorscale=[[0, NO_DATA_GREY], [1, NO_DATA_GREY]], showscale=False,
+                marker_line_color='white', marker_line_width=0.5,
+                hovertemplate='<b>%{location}</b><br>No reported services<extra></extra>',
+            ), row=row, col=col)
     fig_panel.update_geos(**_GEOS)
     fig_panel.update_annotations(font=dict(size=18))
-    fig_panel.update_layout(
-        title=dict(text=f'<b>Supplemental Figure S6. Cardiac Imaging Rates by State ({config.END_YEAR}) — All Modalities</b>'
-                        '<br><span style="font-size:13px">One green scale shared by all five maps (log10 of the rate per '
-                        '1,000 FFS beneficiaries; darker = higher rate), so shades are comparable between modalities.<br>'
-                        'Green, not purple, because this scale differs from the per-modality scales of Figure 2.</span>',
-                   font=dict(size=20), x=0.5, xanchor='center', y=0.95, yanchor='top'),
-        height=740, width=1400, paper_bgcolor='white',
-        margin=dict(l=10, r=10, t=130, b=20),
-    )
-    save_plotly(fig_panel, f'{PANEL_STEM}.png', width=1400, height=740)
+    fig_panel.update_layout(height=660, width=1400, paper_bgcolor='white', margin=dict(l=10, r=10, t=40, b=20))
+    save_plotly(fig_panel, f'{PANEL_STEM}.png', width=1400, height=660)
 
 
 def _geo_domains(fig, rows, cols):
@@ -241,14 +241,16 @@ def plot_merged_state_maps(state_rates_2018, state_rates_2023, delta_df, fig_num
             marker_line_color='white', marker_line_width=0.5,
             hovertemplate='<b>%{location}</b><br>Δ Rate: %{z:+.2f}/1K<extra></extra>',
         ), row=r, col=3)
-        no_base = sorted(set(p2023['state']) - set(p2018['state']))
-        for c in (1, 3):   # no base-year data: solid grey (white would read as "no change")
-            if no_base:
+        # a state with no rows in a panel (none billed or every provider row suppressed) is solid grey there, on every
+        # panel; a pale colour would read as a low rate and white as "no change" (user 2026-12-28)
+        for c, pdata in [(1, p2018), (2, p2023), (3, p_delta)]:
+            missing = sorted(set(ALL_STATES) - set(pdata['state']))
+            if missing:
                 fig.add_trace(go.Choropleth(
-                    locations=no_base, z=[0] * len(no_base), locationmode='USA-states',
+                    locations=missing, z=[0] * len(missing), locationmode='USA-states',
                     colorscale=[[0, NO_DATA_GREY], [1, NO_DATA_GREY]], showscale=False,
                     marker_line_color='white', marker_line_width=0.5,
-                    hovertemplate='<b>%{location}</b><br>No data<extra></extra>',
+                    hovertemplate='<b>%{location}</b><br>No reported services<extra></extra>',
                 ), row=r, col=c)
         # row label in the left margin, centred on this row's maps
         fig.add_annotation(text=f'<b>{ROW_LETTERS[r - 1]}</b><br>{display_label(proc).replace(" (", "<br>(")}',
@@ -261,17 +263,7 @@ def plot_merged_state_maps(state_rates_2018, state_rates_2023, delta_df, fig_num
         fig.add_annotation(text=f'<b>{text}</b>', x=(x0 + x1) / 2, y=y1 + 0.004, xref='paper', yref='paper',
                            xanchor='center', yanchor='bottom', showarrow=False, font=dict(size=18), name='col_header')
     row_px = 290
-    height = 120 + row_px * rows
+    height = 45 + row_px * rows   # no in-image title: the manuscript legend carries it (user 2026-12-28)
     fig.update_geos(**_GEOS)
-    fig.update_layout(
-        title=dict(
-            text=(f'<b>Figure {fig_num}.</b> State utilization rates by modality, {config.BASE_YEAR} and {config.END_YEAR}, and their change<br>'
-                  f'<span style="font-size:13px">Rows: one modality each; its {config.BASE_YEAR} and {config.END_YEAR} maps '
-                  'share one purple scale (darker = higher rate); scales differ between rows.<br>'
-                  'Change panel: red = decrease, blue = increase, white = no change; grey = no base-year rows. '
-                  'Territories excluded.</span>'),
-            font=dict(size=18), x=0.5, xanchor='center', y=0.985, yanchor='top'),
-        height=height, width=1500, paper_bgcolor='white',
-        margin=dict(l=200, r=10, t=120, b=15),
-    )
+    fig.update_layout(height=height, width=1500, paper_bgcolor='white', margin=dict(l=200, r=10, t=45, b=15))
     save_plotly(fig, f'{MERGED_STEM}.png', width=1500, height=height)

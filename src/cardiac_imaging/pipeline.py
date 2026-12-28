@@ -201,7 +201,8 @@ def step_density_models(ctx):
         fit = nb_models.fit_density_models(frames[key], col, label)
         ctx.setdefault('density_fits', {})[key] = fit   # reused by the workforce sensitivity step
         nb_models.print_model_report(fit, title, n_phys[key], config.END_YEAR)
-        density.plot_density_fit(fit, title, color, fname, n_phys[key])
+        density.plot_density_fit(fit, title, color, fname, n_phys[key],
+                                 noun={'all': 'providers', 'rad': 'radiologists', 'card': 'cardiologists'}[key])
         ctx['nb_results'][key] = dict(irr_un=fit['irr_un'], irr_adj=fit['irr_adj'],
                                       n=len(fit['d']), n_physicians=n_phys[key])
     names = {'all': 'All CTA-billing providers', 'rad': 'Radiologists', 'card': 'Cardiologists'}

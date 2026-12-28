@@ -36,10 +36,12 @@ FFR_NOTE = ('93571 is an add-on to invasive coronary angiography (first vessel; 
 
 
 def plot_rate_trends(decomp_df, procs=FIG8_PROCS, fname=RATE_TRENDS_STEM, fig_num=RATE_TRENDS_FIG_NUM,
-                     title='Cardiac CTA, TAVR, Paid Calcium-Score Claims and Structural Cardiac CT',
-                     ylabel='Procedures per 1,000 FFS beneficiaries', note=FIG8_NOTE, legend_loc='upper left'):
+                     ylabel='Rate per 1000 FFS beneficiaries', legend_loc='upper left', code_change_year=None,
+                     code_change_text=''):
     """One line per procedure: rate per 1,000 FFS beneficiaries (y) by year (x), end-of-line labels with the last value.
 
+    No in-image title or footnote: the manuscript legend carries them (user 2026-12-28). `code_change_year` draws a
+    dashed marker just before that year with `code_change_text` beside it (Figure 5: FFR-CT moved to CPT 75580 in 2024).
     Returns the procedures actually drawn (those present in `decomp_df`, in `procs` order)."""
     fig, ax = plt.subplots(figsize=(9, 6))
     fig.patch.set_facecolor('white')
@@ -61,11 +63,12 @@ def plot_rate_trends(decomp_df, procs=FIG8_PROCS, fname=RATE_TRENDS_STEM, fig_nu
     ax.grid(True, alpha=0.25, linewidth=0.5)
     for s in ('top', 'right'):
         ax.spines[s].set_visible(False)
+    if code_change_year is not None:
+        ax.axvline(code_change_year - 0.5, color='#777777', lw=1.2, ls='--', zorder=1)
+        ax.text(code_change_year - 0.47, ax.get_ylim()[1] * 0.985, code_change_text, va='top', ha='left',
+                fontsize=9, color='#555555')
     ax.legend(fontsize=10, framealpha=0.9, loc=legend_loc)
-    ax.set_title(f'Figure {fig_num}. {title}: National Rates per 1,000 FFS Beneficiaries, {years[0]}–{years[-1]}',
-                 fontsize=12, fontweight='bold', pad=12)
-    fig.text(0.01, 0.005, note, fontsize=8.5, color='#555555', wrap=True)
-    plt.tight_layout(rect=(0, 0.06, 1, 1))
+    plt.tight_layout()
     save_pub_fig(fig, fname, config.TIFF_LINEART_DPI)
     return present
 
@@ -73,5 +76,5 @@ def plot_rate_trends(decomp_df, procs=FIG8_PROCS, fname=RATE_TRENDS_STEM, fig_nu
 def plot_ffr_trends(decomp_df):
     """FFR figure (style.FFR_FIG_NUM): invasive FFR (93571) and FFR-CT (0501T/0504T, 75580) national rates per 1,000 FFS by year."""
     return plot_rate_trends(decomp_df, procs=FFR_FIG_PROCS, fname=FFR_FIG_STEM, fig_num=FFR_FIG_NUM,
-                            title='Invasive FFR and FFR-CT', ylabel='Services per 1,000 FFS beneficiaries', note=FFR_NOTE,
-                            legend_loc='center left')   # upper left would cover the 2019 invasive-FFR peak
+                            ylabel='Services per 1000 FFS beneficiaries', legend_loc='center left',   # upper left would cover the 2019 invasive-FFR peak
+                            code_change_year=2024, code_change_text='FFR-CT code change:\nCPT 75580 replaces\n0501T/0504T')

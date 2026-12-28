@@ -51,13 +51,16 @@ def test_change_summary_adds_ica_after_imaging_modalities():
     pd.testing.assert_frame_equal(cs.loc[PROC_ORDER], base)
 
 
-def test_rate_deltas_can_keep_missing_states_missing():
-    """A state absent in the base year gets no delta (not end − 0) when missing_as_zero=False."""
+def test_rate_deltas_keep_missing_states_missing_by_default():
+    """A state absent in one year gets no delta (not end − 0) by default; missing_as_zero=True restores the 0 fill."""
     end = pd.DataFrame(dict(state=['AA', 'BB'], procedure_category='TAVR', rate_per_1000=[2.0, 3.0]))
-    base = pd.DataFrame(dict(state=['AA'], procedure_category='TAVR', rate_per_1000=[1.5]))
-    d = rates.rate_deltas(end, base, missing_as_zero=False).set_index('state')
-    assert d.loc['AA', 'rate_delta'] == 0.5 and pd.isna(d.loc['BB', 'rate_delta'])
-    assert rates.rate_deltas(end, base).set_index('state').loc['BB', 'rate_delta'] == 3.0   # default unchanged
+    base = pd.DataFrame(dict(state=['AA', 'CC'], procedure_category='TAVR', rate_per_1000=[1.5, 0.4]))
+    d = rates.rate_deltas(end, base).set_index('state')
+    assert d.loc['AA', 'rate_delta'] == 0.5
+    assert pd.isna(d.loc['BB', 'rate_delta']) and pd.isna(d.loc['BB', f'rate_per_1000_{config.BASE_YEAR}'])   # no base-year rows
+    assert pd.isna(d.loc['CC', 'rate_delta']) and pd.isna(d.loc['CC', f'rate_per_1000_{config.END_YEAR}'])    # no end-year rows
+    z = rates.rate_deltas(end, base, missing_as_zero=True).set_index('state')
+    assert z.loc['BB', 'rate_delta'] == 3.0 and z.loc['CC', 'rate_delta'] == -0.4
 
 
 def test_print_change_summary_format(capsys):
@@ -78,7 +81,7 @@ def test_market_shares_sum_to_100(con):
 
 
 def test_state_rates_and_deltas():
-    """State rates drop states without (or with zero) enrollment, log them, and deltas fill missing years with 0."""
+    """State rates drop states without (or with zero) enrollment, log them, and a state missing a year has no delta."""
     detail = pd.DataFrame(dict(state=['AL', 'AL', 'AK', 'AA', 'ZZ'], procedure_category=['Stress Echo', 'SPECT MPI', 'Stress Echo', 'Stress Echo', 'Stress Echo'],
                                Tot_Srvcs=[100.0, 50.0, 10.0, 5.0, 1.0]))
     audit.FILTER_LOG.clear()
@@ -90,7 +93,7 @@ def test_state_rates_and_deltas():
     base['rate_per_1000'] = 50.0
     end = pd.concat([r, pd.DataFrame([dict(state='TX', procedure_category='Stress Echo', rate_per_1000=7.0)])])
     d = rates.rate_deltas(end, base)
-    assert d.loc[d['state'] == 'TX', 'rate_delta'].iloc[0] == pytest.approx(7.0)
+    assert pd.isna(d.loc[d['state'] == 'TX', 'rate_delta'].iloc[0])                       # TX absent in the base year
     assert d.loc[(d['state'] == 'AL') & (d['procedure_category'] == 'Stress Echo'), 'rate_delta'].iloc[0] == pytest.approx(50.0)
 
 
@@ -243,6 +246,15 @@ def test_state_rate_dispersion_hand_calculation():
     assert np.isnan(disp.loc[('Cardiac CTA', 2018), 'P90/P10'])          # P10 = 0 → ratio undefined
 
 
+def test_state_rate_dispersion_leaves_out_states_missing_a_year():
+    """A state with no rows in a year is not a 0 in that year's distribution and is not counted in `states`."""
+    end = pd.DataFrame(dict(state=list('ABCDEF'), procedure_category='Cardiac PET', rate_per_1000=[1, 2, 3, 4, 5, 6.0]))
+    base = pd.DataFrame(dict(state=list('ABCDE'), procedure_category='Cardiac PET', rate_per_1000=[2, 2, 2, 2, 2.0]))
+    disp = rates.state_rate_dispersion(rates.rate_deltas(end, base, y1=2024, y0=2018), y0=2018, y1=2024)
+    assert disp.loc[('Cardiac PET', 2018), 'states'] == 5 and disp.loc[('Cardiac PET', 2024), 'states'] == 6
+    assert disp.loc[('Cardiac PET', 2018), 'min'] == 2 and disp.loc[('Cardiac PET', 2018), 'median'] == 2   # F is not a 0
+
+
 def test_partial_regression_frame_matches_count_model():
     """Frisch–Waugh: the slope of the y-residuals on the x-residuals (through the origin) equals the model's elasticity."""
     from cardiac_imaging.analysis import change
@@ -274,7 +286,8 @@ def test_rate_trends_draws_one_line_per_procedure(monkeypatch):
     ax = seen['fig'].axes[0]
     assert len(ax.get_lines()) == 3 and [t.get_text() for t in ax.get_legend().get_texts()] == \
         [rate_trends.TITLES[p] for p in present]
-    assert ax.get_ylabel().startswith('Procedures') and 'services ÷ 2' in rate_trends.TITLES[config.TAVR_LABEL]
+    assert ax.get_ylabel().startswith('Rate per 1000') and 'services ÷ 2' in rate_trends.TITLES[config.TAVR_LABEL]
+    assert ax.get_title() == ''   # legends live in the manuscript, not the image
 
 
 def test_ffr_figure_draws_both_series(monkeypatch):
@@ -287,7 +300,9 @@ def test_ffr_figure_draws_both_series(monkeypatch):
     present = rate_trends.plot_ffr_trends(pd.DataFrame(rows))
     assert present == [config.FFR_LABEL, config.FFRCT_LABEL] and seen['fname'] == f'figure{style.FFR_FIG_NUM}_ffr_ffrct_rates'
     ax = seen['fig'].axes[0]
-    assert len(ax.get_lines()) == 2 and ax.get_ylabel().startswith('Services') and f'Figure {style.FFR_FIG_NUM}.' in ax.get_title()
+    assert len(ax.get_lines()) == 3 and ax.get_ylabel().startswith('Services') and ax.get_title() == ''
+    marker = ax.get_lines()[2]   # dashed line just before 2024 marks the FFR-CT code change (0501T/0504T → 75580)
+    assert marker.get_xdata()[0] == 2023.5 and 'code change' in ' '.join(t.get_text() for t in ax.texts)
 
 
 def test_services_to_procedures_halves_tavr_only():
@@ -328,9 +343,11 @@ def test_all_modalities_panel_shares_one_log_scale(monkeypatch):
     monkeypatch.setattr(choropleths, 'save_plotly', lambda fig, *a, **k: seen.update(fig=fig))
     r = _five_modality_rates()
     choropleths.plot_all_modalities_panel(r)
-    traces = seen['fig'].data
-    assert len(traces) == 5
-    assert all(t.colorscale[-1][1] == style.GREEN_SCALE[-1][1] for t in traces)   # green, not the Figure 2 purple
+    green = [t for t in seen['fig'].data if t.colorscale[-1][1] == style.GREEN_SCALE[-1][1]]   # green, not the Figure 2 purple
+    grey = [t for t in seen['fig'].data if t.colorscale[-1][1] == choropleths.NO_DATA_GREY]
+    assert len(green) == 5 and len(grey) == 5   # one data trace and one no-data (grey) trace per modality
+    assert all(set(g.locations) == set(choropleths.ALL_STATES) - set(d.locations) for g, d in zip(grey, green))
+    traces = green
     zmin, zmax = traces[0].zmin, traces[0].zmax
     assert zmin == pytest.approx(np.log10(r['rate_per_1000'].min())) and zmax == pytest.approx(np.log10(r['rate_per_1000'].max()))
     assert all(t.zmin == zmin and t.zmax == zmax for t in traces)
@@ -361,7 +378,9 @@ def test_merged_state_maps_rows_align_with_labels(monkeypatch):
     assert seen['name'] == f'{choropleths.MERGED_STEM}.png'
     data = [t for t in fig.data if not (t.colorscale and t.colorscale[0][1] == choropleths.NO_DATA_GREY)]
     grey = [t for t in fig.data if t.colorscale and t.colorscale[0][1] == choropleths.NO_DATA_GREY]
-    assert len(data) == 15 and len(grey) == 10 and all(list(g.locations) == ['WY'] for g in grey)
+    assert len(data) == 15 and len(grey) == 15   # every panel greys the states it has no rows for (user 2026-12-28)
+    assert sum('WY' in list(g.locations) for g in grey) == 10   # WY: grey on the base-year and change panels only
+    assert all(set(g.locations) == set(choropleths.ALL_STATES) - set(d.locations) for g, d in zip(grey, data))
     domains = choropleths._geo_domains(fig, 5, 3)
     labels = [a for a in fig.layout.annotations if a.name == 'row_label']
     headers = [a for a in fig.layout.annotations if a.name == 'col_header']
@@ -380,7 +399,7 @@ def test_merged_state_maps_rows_align_with_labels(monkeypatch):
         assert not y18.showscale and y24.showscale and d.zmin == -d.zmax
         y0, y1 = domains[(r + 1, 1)][1]
         assert y24.colorbar.y == pytest.approx((y0 + y1) / 2) == pytest.approx(d.colorbar.y)
-    assert fig.layout.title.text.startswith(f'<b>Figure {style.MAP_FIG_NUM}.</b>')
+    assert fig.layout.title.text is None   # the title lives in the legend, not in the image (user 2026-12-28)
 
 
 def test_market_share_figure_has_no_group_labels(monkeypatch):

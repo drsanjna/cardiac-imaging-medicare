@@ -73,10 +73,10 @@ Every function and class in this directory, including internal helpers.
 - `test_decompose_rate_per_1000()` — Rate = services / national FFS enrollment × 1000.
 - `test_change_summary_matches_hand_calculation()` — BASE→END % change computed per modality; enrollment change identical for all.
 - `test_change_summary_adds_ica_after_imaging_modalities()` — With ICA in the trend, it is the last row of the change summary; imaging rows are unchanged.
-- `test_rate_deltas_can_keep_missing_states_missing()` — A state absent in the base year gets no delta (not end − 0) when missing_as_zero=False.
+- `test_rate_deltas_keep_missing_states_missing_by_default()` — A state absent in one year gets no delta (not end − 0) by default; missing_as_zero=True restores the 0 fill.
 - `test_print_change_summary_format(capsys)` — Console table keeps its original layout.
 - `test_market_shares_sum_to_100(con)` — Each segment's yearly shares sum to 100; national shares add Traditional + Advanced.
-- `test_state_rates_and_deltas()` — State rates drop states without (or with zero) enrollment, log them, and deltas fill missing years with 0.
+- `test_state_rates_and_deltas()` — State rates drop states without (or with zero) enrollment, log them, and a state missing a year has no delta.
 - `test_state_summary_table_sorted()` — All Cardiac = sum of modality rates, sorted descending.
 - `test_table1_shares(con)` — Specialty shares sum to 100 per modality; CTA shares come straight from Table 1.
 - `_nb_data(n, irr, seed)` *(internal)* — Simulated state data with a known density IRR (NB2).
@@ -91,6 +91,7 @@ Every function and class in this directory, including internal helpers.
 - `test_change_count_model_recovers_elasticity()` — With CTA ∝ physicians^1.5 and FFS changes unrelated, the count model returns an elasticity near 1.5.
 - `test_comparator_map_greys_every_panel_without_data(monkeypatch)` — With grey_all_missing, states lacking data in a panel (either year) are named in the note and drawn grey.
 - `test_state_rate_dispersion_hand_calculation()` — Median, IQR and P90/P10 per modality and year from the deltas frame; P90/P10 is NaN when P10 is 0.
+- `test_state_rate_dispersion_leaves_out_states_missing_a_year()` — A state with no rows in a year is not a 0 in that year's distribution and is not counted in `states`.
 - `test_partial_regression_frame_matches_count_model()` — Frisch–Waugh: the slope of the y-residuals on the x-residuals (through the origin) equals the model's elasticity.
 - `test_rate_trends_draws_one_line_per_procedure(monkeypatch)` — Figure 8: each present procedure gets a line in FIG8_PROCS order; a procedure missing from the frame is skipped.
 - `test_ffr_figure_draws_both_series(monkeypatch)` — FFR figure: invasive FFR and FFR-CT lines, services axis, its own file stem.
@@ -247,6 +248,7 @@ Every function and class in this directory, including internal helpers.
 - `test_workforce_density_by_year(real_run)` — Figures S3/S4: whole-workforce density vs CTA rate is positive in 2024 (IRR 1.0032) and in 2018 (1.0041).
 - `test_workforce_change_models(real_run)` — Figure S5: Δ rate ~ Δ density slope 0.026 (shared FFS denominator); count model elasticity 0.27, not significant.
 - `test_tavr_procedures_and_context_series(real_run)` — Figures 8 and 9 context series on the real data (added 2026-11-11): TAVR procedures = services ÷ 2, with cardiology
+- `test_state_change_counts_treat_missing_years_as_unmeasurable(real_run)` — CMR rose in 46 of 48 measurable states and PET in 33 of 39; states without rows in a year carry NaN, not 0 (manuscript 2026-12-28).
 
 **`test_reporting.py`**
 - `test_log_filter_records_and_prints(capsys)` — log_filter returns `after`, records an entry and prints dropped items.

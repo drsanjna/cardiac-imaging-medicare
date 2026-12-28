@@ -77,7 +77,7 @@ flowchart LR
 | [`catalog.py`](catalog.py) | Catalog of every output figure: file stem → label, section, title and caption (feeds the run gallery and PDF). |
 | [`change.py`](change.py) | Figure S5: partial-regression plot of the change-on-change count model, base year → end year. |
 | [`choropleths.py`](choropleths.py) | State choropleths: Figure 2 (all five modalities, one row each: base year / end year / change), the comparator maps |
-| [`decomposition.py`](decomposition.py) | Figure 1: volume vs FFS enrollment vs utilization rate, 3 metrics × 5 imaging modalities + resting TTE (+ comparators when on). |
+| [`decomposition.py`](decomposition.py) | Figure 1: billed services, FFS enrollment (one national panel) and utilization rate; 5 imaging modalities + resting TTE (+ comparators when on). |
 | [`density.py`](density.py) | Figures S1, S2, S3: state CTA rate vs physician density with unadjusted/adjusted NB fits and inline IRRs. |
 | [`export.py`](export.py) | Save figures to OUTPUT_DIR as PNG (300 DPI) + LZW TIFF in tiff/, and display them only inside notebooks. |
 | [`forest.py`](forest.py) | Figure S4: density IRRs before/after adjustment by specialty. |
@@ -93,7 +93,7 @@ Every function and class in this directory, including internal helpers.
 - `_src(kind)` *(internal)* — {'sources': [...], 'tables': [...]} for one chart kind.
 
 **`change.py`**
-- `_p(p)` *(internal)* — 'p<0.001' or 'p=0.012'.
+- `_p(p)` *(internal)* — 'P<0.001' or 'P=0.012'.
 - `plot_change_partial_regression(pr, fits, end_year, base_year, fname)` — Added-variable plot for Δlog CTA ~ Δlog physicians + Δlog FFS: residual vs residual per state, with the
 
 **`choropleths.py`**
@@ -106,10 +106,12 @@ Every function and class in this directory, including internal helpers.
 - `plot_merged_state_maps(state_rates_2018, state_rates_2023, delta_df, fig_num)` — Figure 2: every modality's base-year / end-year / change maps as rows (5 × 3) in one figure.
 
 **`decomposition.py`**
-- `plot_figure1(decomp_df)` — Draw and save Figure 1 (volume, FFS enrollment and rate per column of FIG1_ORDER present in decomp_df, 3 × n).
+- `_fmt(col_name, v)` *(internal)* — Point label: 1.88M / 59.4K services, 38.0M enrollees, 5.90 per 1000.
+- `_series(ax, years, vals, col_name, color, marker, years_all, label_all)` *(internal)* — One line with first- and last-year labels (every year when label_all); y axis spans the data, not zero.
+- `plot_figure1(decomp_df)` — Draw and save Figure 1: services (top row) and rate (bottom row) per column of FIG1_ORDER, enrollment once (middle).
 
 **`density.py`**
-- `plot_density_fit(fit, title, color, fname, n_physicians, tiff_dpi)` — Single panel: scatter + both NB fits + inline text box with unadjusted and adjusted IRR, CI, p.
+- `plot_density_fit(fit, title, color, fname, n_physicians, tiff_dpi, noun)` — Single panel: scatter + both NB fits + inline text box with unadjusted and adjusted IRR, CI, P.
 
 **`export.py`**
 - `in_notebook()` — True when running inside a Jupyter kernel (figures are then shown inline).
@@ -129,7 +131,7 @@ Every function and class in this directory, including internal helpers.
 - `plot_ranked_state_change(deltas, dispersion, end_year, base_year, proc, fname)` — Horizontal lollipop chart: states on the y-axis sorted by Δ rate, Δ rate per 1,000 on the x-axis.
 
 **`rate_trends.py`**
-- `plot_rate_trends(decomp_df, procs, fname, fig_num, title, ylabel, note, legend_loc)` — One line per procedure: rate per 1,000 FFS beneficiaries (y) by year (x), end-of-line labels with the last value.
+- `plot_rate_trends(decomp_df, procs, fname, fig_num, ylabel, legend_loc, code_change_year, code_change_text)` — One line per procedure: rate per 1,000 FFS beneficiaries (y) by year (x), end-of-line labels with the last value.
 - `plot_ffr_trends(decomp_df)` — FFR figure (style.FFR_FIG_NUM): invasive FFR (93571) and FFR-CT (0501T/0504T, 75580) national rates per 1,000 FFS by year.
 
 ## Notes

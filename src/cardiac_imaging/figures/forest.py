@@ -1,6 +1,4 @@
 """Figure S4: density IRRs before/after adjustment by specialty."""
-import textwrap
-
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 from matplotlib.lines import Line2D
@@ -12,17 +10,6 @@ from .export import save_pub_fig
 Y_OFFSET = {'un': +0.17, 'adj': -0.17}
 RESULT_X = 1.40     # fixed results gutter: whiskers live in 0.95–1.35, numbers align here
 SEP_X    = 1.375
-
-CAPTION = (
-    'Horizontal bars = 95% CIs. NB2 models, state-level. n = nationally deduplicated '
-    'unique CTA-billing NPIs (COUNT DISTINCT across all states) for each specialty group. '
-    'Models fit on states with ≥1 qualifying NPI and complete demographic data; states with '
-    'no billers of a given specialty are excluded from that model. Offset = log(FFS enrollment). '
-    'Adjusted models include z-scored mean age and % female. Interpretation shares from Table 1. '
-    'IRR > 1 indicates higher CTA rates in higher-density states. CIs overlap across specialties; '
-    'between-specialty differences were not formally tested.'
-)
-
 
 def plot_forest(rows):
     """rows: [(label, share_note, result_dict(irr_un, irr_adj, n_physicians), color), ...]."""
@@ -37,11 +24,11 @@ def plot_forest(rows):
             ax.plot([lo, hi], [yy, yy], color=c, lw=2.4, zorder=2, solid_capstyle='round')
             ax.scatter([irr], [yy], color=c, s=95, marker=marker, zorder=3,
                        edgecolors='white', linewidths=1)
-            pstr = 'p<0.001' if p < 0.001 else f'p={p:.3f}'
+            pstr = 'P<0.001' if p < 0.001 else f'P={p:.3f}'
             ax.text(RESULT_X, yy, f"{irr:.3f}    {pstr}", va='center', ha='left',
                     fontsize=10, fontfamily='monospace', color='#333333')
 
-    ax.text(RESULT_X, -0.62, 'IRR      p-value', va='center', ha='left',
+    ax.text(RESULT_X, -0.62, 'IRR      P value', va='center', ha='left',
             fontsize=9.5, fontfamily='monospace', fontweight='bold', color='#555555')
 
     ax.axvline(1.0,   color='#777777', lw=1.2, ls='--', zorder=1)
@@ -77,15 +64,6 @@ def plot_forest(rows):
     ax.grid(True, axis='x', alpha=0.2, linewidth=0.5)
     ax.spines[['top', 'right']].set_visible(False)
 
-    ax.set_title(
-        f'Supplemental Figure S4. CTA Utilization vs Imaging Physician Density ({config.END_YEAR}):\n'
-        'Density IRRs Before and After Demographic Adjustment, by Interpreting Specialty',
-        fontsize=13, fontweight='bold', pad=12,
-    )
-    fig.text(0.5, -0.06, textwrap.fill(CAPTION, width=112),
-             ha='center', va='top', fontsize=9, color='#555555', linespacing=1.4,
-             bbox=dict(boxstyle='round,pad=0.7', facecolor='#f7f7f7',
-                       edgecolor='#cccccc', linewidth=0.8))
-
+    # no in-image title or caption: the manuscript legend carries them (user 2026-12-28)
     plt.tight_layout()
     save_pub_fig(fig, 'figureS4_density_irr_forest', config.TIFF_LINEART_DPI)

@@ -8,8 +8,11 @@ from ..style import GRAY
 from .export import save_pub_fig
 
 
-def plot_density_fit(fit, title, color, fname, n_physicians, tiff_dpi=None):
-    """Single panel: scatter + both NB fits + inline text box with unadjusted and adjusted IRR, CI, p."""
+def plot_density_fit(fit, title, color, fname, n_physicians, tiff_dpi=None, noun='physicians'):
+    """Single panel: scatter + both NB fits + inline text box with unadjusted and adjusted IRR, CI, P.
+
+    `title` is kept for the console report only; the image carries no title (the manuscript legend does, user 2026-12-28).
+    `noun` names what n_physicians counts ('providers' for the all-NPI model, since 124 are outside radiology/cardiology)."""
     d, density_col = fit['d'], fit['density_col']
     dens = d[density_col].values.astype(float)
     n_states = len(d)
@@ -39,12 +42,12 @@ def plot_density_fit(fit, title, color, fname, n_physicians, tiff_dpi=None):
 
     un_irr, un_lo, un_hi, un_p = fit['irr_un']
     adj_irr, adj_lo, adj_hi, adj_p = fit['irr_adj']
-    un_pstr  = 'p<0.001' if un_p  < 0.001 else f'p={un_p:.3f}'
-    adj_pstr = 'p<0.001' if adj_p < 0.001 else f'p={adj_p:.3f}'
+    un_pstr  = 'P<0.001' if un_p  < 0.001 else f'P={un_p:.3f}'
+    adj_pstr = 'P<0.001' if adj_p < 0.001 else f'P={adj_p:.3f}'
     stats_text = (
         f"Unadjusted IRR = {un_irr:.3f} ({un_lo:.3f}–{un_hi:.3f}), {un_pstr}\n"
         f"Adjusted IRR   = {adj_irr:.3f} ({adj_lo:.3f}–{adj_hi:.3f}), {adj_pstr}\n"
-        f"n = {n_states} states, {n_physicians:,} physicians"
+        f"n = {n_states} states, {n_physicians:,} {noun}"
     )
     ax.text(0.97, 0.05, stats_text, transform=ax.transAxes,
             fontsize=10, ha='right', va='bottom', fontfamily='monospace',
@@ -54,7 +57,6 @@ def plot_density_fit(fit, title, color, fname, n_physicians, tiff_dpi=None):
     ax.legend(fontsize=10, framealpha=0.9, loc='upper left')
     ax.tick_params(labelsize=10)
     ax.grid(True, alpha=0.2, linewidth=0.5)
-    ax.set_title(title, fontsize=13, fontweight='bold', pad=12)
 
     plt.tight_layout()
     save_pub_fig(fig, fname, tiff_dpi or config.TIFF_LINEART_DPI)   # read at call time so config overrides apply
