@@ -75,7 +75,7 @@ def step_load_claims(ctx):
     print("=" * 80 + "\nLOADING AND PROCESSING DATA\n" + "=" * 80)
     ctx['df_detail'] = claims.load_detail(con)
     ctx['df_agg'] = claims.aggregate_segments(ctx['df_detail'])
-    ctx['trend'] = claims.national_trend(ctx['df_agg'])
+    ctx['trend'] = claims.national_trend(ctx['df_detail'])   # all RUCA: national totals match Table 1
     ctx['df_comp'] = claims.load_comparators(con)   # ICA, TAVR, CACS when switched on: Figure 1 columns + maps; not imaging
     ctx['df_fig1'] = claims.load_comparators(con, config.FIG1_CONTEXT)   # resting TTE: a Figure 1 context column only
     print("Data pipeline complete.\n")

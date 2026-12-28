@@ -65,6 +65,7 @@ never counted as a separate study). PET codes set by the user on 2026-10-24 (PEN
   Cardiology, Interventional Cardiology, Clinical Cardiac Electrophysiology, Advanced Heart Failure and Transplant
   Cardiology. Everyone else = Other.
 - **Rural/urban**: rendering provider's ZIP RUCA, ≤ 3 urban, > 3 rural; unknown RUCA dropped from segment analyses only.
+  National totals (Figure 1, rates, change summary) keep every row, so they equal Table 1 (user decision 2026-12-27; before that the national trend was built from the segment aggregates and was ≤ 0.1% low).
 - **Setting**: `Place_Of_Srvc` F (facility) / O (office).
 
 ## Models (Figures S1–S4; moved to the supplement 2026-11-04; S2/S3 = radiologist/cardiologist density, S4 = forest since 2026-12-17)

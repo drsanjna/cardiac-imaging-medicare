@@ -102,8 +102,11 @@ def test_aggregate_segments_drops_unknown_and_logs(con):
     assert set(agg['segment']) <= {'Urban / Office', 'Urban / Facility', 'Rural / Office', 'Rural / Facility'}
     log = audit.FILTER_LOG[-1]
     assert log['unit'] == 'services' and log['dropped'] > 0
-    trend = claims.national_trend(agg)
+    detail = claims.load_detail(con)
+    trend = claims.national_trend(detail)
     assert set(trend['year']) == set(synthetic.YEARS)
+    # The national series keeps the unknown-RUCA rows the segment aggregates drop (user decision 2026-12-27).
+    assert trend['total_services'].sum() == detail['Tot_Srvcs'].sum() > agg['total_services'].sum()
 
 
 def _raw_ab2():

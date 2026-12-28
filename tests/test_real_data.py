@@ -76,7 +76,7 @@ def test_change_summary_unchanged(real_run):
     TTE; CMR without the 75565 add-on; comparators off). Before that change: Echo (TTE) +6.8, SPECT −25.6, CTA +277.9,
     MRI +173.6, PET +81.8, ICA −15.3, TAVR +72.3, CACS +554.1."""
     cs = real_run['tables']['change_summary']['rate_pct'].round(1).to_dict()
-    expected = {'Stress Echo': -28.8, 'SPECT MPI': -25.6, 'Cardiac CTA': 277.9, 'Cardiac MRI': 150.9, 'Cardiac PET': 81.8,
+    expected = {'Stress Echo': -28.8, 'SPECT MPI': -25.6, 'Cardiac CTA': 277.5, 'Cardiac MRI': 150.9, 'Cardiac PET': 81.8,
                 config.TTE_LABEL: 6.8}   # resting TTE 93303–93308, Figure 1 context column added 2026-12-17 (7.76 M → 7.25 M services)
     if config.COMPARATORS:
         expected.update({'Invasive Coronary Angiography': -15.3, 'TAVR': 72.3, 'CACS': 554.1})
@@ -125,7 +125,7 @@ def test_tavr_procedures_and_context_series(real_run):
     assert fig8.loc[(config.TAVR_LABEL, 2024), 'rate_per_1000'] == pytest.approx(1.472, abs=0.001)
     assert fig8.loc[(config.CARDIAC_CT_LABEL, 2018), 'total_services'] == 18_430
     assert fig8.loc[(config.CARDIAC_CT_LABEL, 2024), 'total_services'] == 57_691
-    assert fig8.loc[('Cardiac CTA', 2024), 'total_services'] == 195_944   # Figure 1 trend: unknown-RUCA rows excluded (raw 196,120)
+    assert fig8.loc[('Cardiac CTA', 2024), 'total_services'] == 196_120   # Figure 1 trend keeps unknown-RUCA rows since 2026-12-27 (was 195,944)
     assert fig8.loc[(config.CACS_LABEL, 2024), 'total_services'] == 102_866
     ffr = pd.read_csv(d / 'ffr_rates.csv').set_index(['procedure_category', 'year'])
     assert ffr.loc[(config.FFR_LABEL, 2018), 'total_services'] == 45_894 and ffr.loc[(config.FFR_LABEL, 2024), 'total_services'] == 36_989
