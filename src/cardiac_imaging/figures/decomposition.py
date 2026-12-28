@@ -1,4 +1,4 @@
-"""Figure 1: billed services, FFS enrollment (one national panel) and utilization rate; 5 imaging modalities + resting TTE (+ comparators when on)."""
+"""Figure 1: billed services, FFS enrollment and utilization rate, 3 rows × (5 imaging modalities + resting TTE, + comparators when on)."""
 import matplotlib.gridspec as gridspec
 import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
@@ -7,7 +7,7 @@ from .. import config
 from ..style import COLOR_ENROLLMENT, COLOR_RATE, COLOR_VOLUME, FIG1_ORDER
 from .export import save_pub_fig
 
-ROW_CONFIG = [   # (column, y label, colour, marker); the enrollment row is drawn once, spanning every column
+ROW_CONFIG = [   # (column, y label, colour, marker); the enrollment row repeats the same national series in every column
     ('total_services', 'Billed services',                    COLOR_VOLUME,     'o'),
     ('enrollment',     'National FFS enrollment',            COLOR_ENROLLMENT, 's'),
     ('rate_per_1000',  'Services per 1000 FFS beneficiaries', COLOR_RATE,       'D'),
@@ -55,32 +55,25 @@ def _series(ax, years, vals, col_name, color, marker, years_all, label_all=False
 
 
 def plot_figure1(decomp_df):
-    """Draw and save Figure 1: services (top row) and rate (bottom row) per column of FIG1_ORDER, enrollment once (middle)."""
+    """Draw and save Figure 1: services, FFS enrollment and rate (rows) per column of FIG1_ORDER present in decomp_df, 3 × n."""
     procs = [p for p in FIG1_ORDER if p in set(decomp_df['procedure_category'])]
-    fig = plt.figure(figsize=(4.4 * len(procs), 12))
-    outer_gs = gridspec.GridSpec(3, len(procs), hspace=0.4, wspace=0.35, height_ratios=[1, 0.55, 1],
+    fig = plt.figure(figsize=(4.4 * len(procs), 13))
+    outer_gs = gridspec.GridSpec(3, len(procs), hspace=0.4, wspace=0.35,
                                  left=0.05, right=0.98, top=0.95, bottom=0.06)
     years_all = sorted(decomp_df['year'].unique())
 
     for col_idx, proc in enumerate(procs):
         sub = decomp_df[decomp_df['procedure_category'] == proc].sort_values('year')
         years = sub['year'].values
-        for row_idx, (col_name, row_label, color, marker) in [(0, ROW_CONFIG[0]), (2, ROW_CONFIG[2])]:
+        for row_idx, (col_name, row_label, color, marker) in enumerate(ROW_CONFIG):
             ax = fig.add_subplot(outer_gs[row_idx, col_idx])
-            _series(ax, years, sub[col_name].values, col_name, color, marker, years_all)
+            _series(ax, years, sub[col_name].values, col_name, color, marker, years_all)   # enrollment: same series per column (user 2026-12-28)
             if row_idx == 0:
                 ax.set_title(TITLES.get(proc, proc), fontsize=13, fontweight='bold', pad=10)
-                ax.set_xticklabels([])
-            else:
+            if row_idx == len(ROW_CONFIG) - 1:
                 ax.set_xlabel('Year', fontsize=11)
+            else:
+                ax.set_xticklabels([])
             if col_idx == 0:
                 ax.set_ylabel(row_label, fontsize=11, fontweight='bold')
-
-    # enrollment is the same national series for every modality: one wide panel instead of one copy per column
-    enr = (decomp_df[['year', 'enrollment']].drop_duplicates('year').sort_values('year'))
-    col_name, row_label, color, marker = ROW_CONFIG[1]
-    ax = fig.add_subplot(outer_gs[1, :])
-    _series(ax, enr['year'].values, enr['enrollment'].values, col_name, color, marker, years_all, label_all=True)
-    ax.set_ylabel(row_label, fontsize=11, fontweight='bold')
-    ax.set_xticklabels([])
     save_pub_fig(fig, 'figure1_decomposition', config.TIFF_PANEL_DPI)

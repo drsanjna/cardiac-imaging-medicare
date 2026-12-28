@@ -77,7 +77,7 @@ flowchart LR
 | [`catalog.py`](catalog.py) | Catalog of every output figure: file stem → label, section, title and caption (feeds the run gallery and PDF). |
 | [`change.py`](change.py) | Figure S5: partial-regression plot of the change-on-change count model, base year → end year. |
 | [`choropleths.py`](choropleths.py) | State choropleths: Figure 2 (all five modalities, one row each: base year / end year / change), the comparator maps |
-| [`decomposition.py`](decomposition.py) | Figure 1: billed services, FFS enrollment (one national panel) and utilization rate; 5 imaging modalities + resting TTE (+ comparators when on). |
+| [`decomposition.py`](decomposition.py) | Figure 1: billed services, FFS enrollment and utilization rate, 3 rows × (5 imaging modalities + resting TTE, + comparators when on). |
 | [`density.py`](density.py) | Figures S1, S2, S3: state CTA rate vs physician density with unadjusted/adjusted NB fits and inline IRRs. |
 | [`export.py`](export.py) | Save figures to OUTPUT_DIR as PNG (300 DPI) + LZW TIFF in tiff/, and display them only inside notebooks. |
 | [`forest.py`](forest.py) | Figure S4: density IRRs before/after adjustment by specialty. |
@@ -108,7 +108,7 @@ Every function and class in this directory, including internal helpers.
 **`decomposition.py`**
 - `_fmt(col_name, v)` *(internal)* — Point label: 1.88M / 59.4K services, 38.0M enrollees, 5.90 per 1000.
 - `_series(ax, years, vals, col_name, color, marker, years_all, label_all)` *(internal)* — One line with first- and last-year labels (every year when label_all); y axis spans the data, not zero.
-- `plot_figure1(decomp_df)` — Draw and save Figure 1: services (top row) and rate (bottom row) per column of FIG1_ORDER, enrollment once (middle).
+- `plot_figure1(decomp_df)` — Draw and save Figure 1: services, FFS enrollment and rate (rows) per column of FIG1_ORDER present in decomp_df, 3 × n.
 
 **`density.py`**
 - `plot_density_fit(fit, title, color, fname, n_physicians, tiff_dpi, noun)` — Single panel: scatter + both NB fits + inline text box with unadjusted and adjusted IRR, CI, P.
