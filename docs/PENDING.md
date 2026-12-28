@@ -45,6 +45,7 @@ References were renumbered by first mention on 2026-12-27 (21 cited, now 1–21)
 the text and sit at the end of the list as 22–26 flagged "[UNCITED — cite in text or delete]": GBD 2023 (old 1),
 Blankstein multisociety viewpoint 2022 (old 9), Mittal FFR-CT audit 2023 (old 11), Akingbade CMR disparities 2025
 (old 15), Fazlalizadeh RURAL imaging core 2024 (old 19). Decide: cite each or delete it.
+*Update 2026-12-28:* deleted by the user's doc comment ("remove the uncited citations"); the list now ends at 22 and no in-text superscript 23–27 existed. Figure-order question still open.
 Figures are first mentioned in the order 1, 4, 5 (Methods, context procedures), 2, 3, 6; supplemental figures in the
 order S6, S1, S4, S2, S3, S5. Options: (A) renumber in the pipeline (`figures/catalog.py`, file names, legends,
 `pytest -m real_data` pins): 4→2, 5→3, 2→4, 3→5; S6→S1, S1→S2, S4→S3, S2→S4, S3→S5, S5→S6; or (B) keep the numbers

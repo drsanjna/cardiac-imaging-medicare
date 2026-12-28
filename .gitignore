@@ -28,3 +28,6 @@ __pycache__/
 pytest.xml
 htmlcov/
 .DS_Store
+
+# Manuscript text drafts stay local (not for the public repo)
+docs/drafts/
