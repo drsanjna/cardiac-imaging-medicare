@@ -2,6 +2,25 @@
 
 One entry per push to `main`, newest first — written automatically by `scripts/work_log.py` from commit messages, the diff and the test run.
 
+## 2026-12-28 22:56 UTC — 2 commits (`10a5fd7..982753c`)
+
+### What was done
+
+- **Figure 1: enrollment row back to one panel per column** (`5a180ec`)
+  - The single wide FFS-enrollment panel is replaced by the earlier layout: the same national series drawn in every column's middle row, so each modality column reads top to bottom as services, enrollment, rate (user 2026-12-28).
+  - Everything else from the previous figure revision stays: no shading, no in-image title, "Billed services" / "Services per 1000 FFS beneficiaries" labels, first- and last-year labels only.
+- **Merge remote-tracking branch 'origin/main'** (`982753c`)
+
+### Where the changes landed
+
+| Area | Files | + lines | − lines |
+|---|---|---|---|
+| code: figures | 2 | 12 | 19 |
+
+### Tests
+
+✅ 179 passed, 0 failed, 0 skipped.
+
 ## 2026-12-28 22:47 UTC — 15 commits (`feaf6b2..7250de3`)
 
 ### What was done
