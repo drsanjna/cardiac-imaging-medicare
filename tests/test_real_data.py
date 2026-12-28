@@ -132,3 +132,18 @@ def test_tavr_procedures_and_context_series(real_run):
     assert ffr.loc[(config.FFRCT_LABEL, 2018), 'total_services'] == 290       # 0504T only
     assert ffr.loc[(config.FFRCT_LABEL, 2023), 'total_services'] == 10_954    # 0501T 2,927 + 0504T 8,027
     assert ffr.loc[(config.FFRCT_LABEL, 2024), 'total_services'] == 22_974    # 75580 only
+
+
+def test_state_change_counts_treat_missing_years_as_unmeasurable(real_run):
+    """CMR rose in 46 of 48 measurable states and PET in 33 of 39; states without rows in a year carry NaN, not 0 (manuscript 2026-12-28)."""
+    src = real_run['tables']['state_rate_change'].reset_index()
+    all_states = set(src['state'])                      # the 50 states + DC (every one bills CTA in both years)
+    assert len(all_states) == 51
+    expected = {'Cardiac MRI': (48, 46, {'ND', 'NV', 'WY'}),
+                'Cardiac PET': (39, 33, {'HI', 'MT', 'AR', 'DC', 'ID', 'NH', 'NM', 'OR', 'SC', 'RI', 'WV', 'WY'}),
+                'Stress Echo': (51, 1, set()), 'SPECT MPI': (51, 0, set()), 'Cardiac CTA': (51, 50, set())}   # CTA fell only in WY
+    for proc, (measurable, increased, unmeasurable) in expected.items():
+        sub = src[src['procedure_category'] == proc]
+        measured = sub.loc[sub['rate_delta'].notna(), 'state']
+        assert all_states - set(measured) == unmeasurable, proc          # NaN delta, or no rows in either year (HI, MT for PET)
+        assert (len(measured), (sub['rate_delta'] > 0).sum()) == (measurable, increased), proc

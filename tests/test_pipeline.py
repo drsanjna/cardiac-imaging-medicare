@@ -60,6 +60,12 @@ def test_run_saves_tables_and_records(pipeline_run):
     if tavr is not None:
         assert pd.isna(tavr.loc['VT', 'rate_delta']) and tavr.loc['VT', f'rate_per_1000_{config.END_YEAR}'] > 0   # no 2018 rows: no delta
     assert 'Invasive Coronary Angiography' not in pd.read_csv(d / 'tables' / 'national_market_share.csv').columns
+    # A modality state with no rows in a year is missing in state_rate_change (never 0) and left out of that year's dispersion.
+    src = pd.read_csv(d / 'tables' / 'state_rate_change.csv')
+    nh = src[(src['state'] == 'NH') & (src['procedure_category'] == 'Cardiac PET')].iloc[0]
+    assert pd.isna(nh['rate_delta']) and pd.isna(nh[f'rate_per_1000_{config.BASE_YEAR}']) and nh[f'rate_per_1000_{config.END_YEAR}'] > 0
+    disp = pd.read_csv(d / 'tables' / 'state_rate_dispersion.csv').set_index(['procedure_category', 'year'])
+    assert disp.loc[('Cardiac PET', config.BASE_YEAR), 'states'] == disp.loc[('Cardiac PET', config.END_YEAR), 'states'] - 1
     # Resting TTE is a Figure 1 context column: first in the Figure 1 tables, then the five modalities, nowhere else.
     cs = pd.read_csv(d / 'tables' / 'change_summary.csv')
     assert list(cs['modality'])[:6] == [config.TTE_LABEL] + PROC_ORDER
