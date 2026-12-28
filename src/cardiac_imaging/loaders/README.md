@@ -55,7 +55,7 @@ Every function and class in this directory, including internal helpers.
 - `comparator_trend(df_comp)` — Total comparator services by year × procedure, in the national_trend format (empty in, empty out).
 - `tavr_cosurgeon_split(con)` — TAVR services by year billed by cardiology, by cardiac/thoracic/vascular surgery and by everyone else, with the
 - `aggregate_segments(df_detail)` — Services and unique NPIs by year × modality × rural/urban × place of service (Unknown RUCA dropped).
-- `national_trend(df_agg)` — Total services by year × modality.
+- `national_trend(df_detail)` — Total services by year × modality over every cardiac row, unknown RUCA included (only segment analyses drop it; user 2026-12-27).
 
 **`demographics.py`**
 - `_num(s)` *(internal)* — Parse CMS numeric text ('12.3%', '1,234', '*') to floats; suppressed values become NaN.

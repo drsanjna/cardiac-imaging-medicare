@@ -113,7 +113,7 @@ erDiagram
 | `HCPCS_Drug_Ind` | VARCHAR | Whether the code is a drug (Y/N). | — |
 | `Place_Of_Srvc` | VARCHAR | F = facility, O = office (non-facility). Used for the setting segments in Figure 2. | `loaders/claims.py: load_comparator_detail`<br>`loaders/claims.py: load_detail` |
 | `Tot_Benes` | BIGINT | Distinct beneficiaries who received the service from this provider. | — |
-| `Tot_Srvcs` | DOUBLE | Number of services billed — the volume measure behind every rate and count model. | `analysis/rates.py: compute_state_rates`<br>`analysis/tables.py: specialty_distribution`<br>`loaders/claims.py: aggregate_segments`<br>`loaders/claims.py: comparator_trend`<br>`loaders/claims.py: load_comparator_detail`<br>…and 4 more |
+| `Tot_Srvcs` | DOUBLE | Number of services billed — the volume measure behind every rate and count model. | `analysis/rates.py: compute_state_rates`<br>`analysis/tables.py: specialty_distribution`<br>`loaders/claims.py: aggregate_segments`<br>`loaders/claims.py: comparator_trend`<br>`loaders/claims.py: load_comparator_detail`<br>…and 5 more |
 | `Tot_Bene_Day_Srvcs` | BIGINT | Distinct beneficiary-days of service (carried in the detail extract, not modeled). | `loaders/claims.py: load_detail` |
 | `Avg_Sbmtd_Chrg` | DOUBLE | Average submitted charge per service. | — |
 | `Avg_Mdcr_Alowd_Amt` | DOUBLE | Average Medicare allowed amount per service. | — |
