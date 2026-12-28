@@ -123,7 +123,7 @@ Every function and class in this directory, including internal helpers.
 - `plot_forest(rows)` — rows: [(label, share_note, result_dict(irr_un, irr_adj, n_physicians), color), ...].
 
 **`market_share.py`**
-- `plot_figure2(market_data)` — Draw and save the market-share figure (stacked share per setting with advanced-modality insets).
+- `plot_figure2(market_data)` — Draw and save the market-share figure (stacked share per setting with CTA/CMR/PET zoom insets).
 
 **`ranked_change.py`**
 - `plot_ranked_state_change(deltas, dispersion, end_year, base_year, proc, fname)` — Horizontal lollipop chart: states on the y-axis sorted by Δ rate, Δ rate per 1,000 on the x-axis.

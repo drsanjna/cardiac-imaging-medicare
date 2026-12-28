@@ -100,6 +100,7 @@ Every function and class in this directory, including internal helpers.
 - `test_all_modalities_panel_shares_one_log_scale(monkeypatch)` — S6: every modality trace carries the same log10 zmin/zmax, one colour bar is shown, ticks are in rate units.
 - `test_shared_log_scale_ignores_zero_rates()` — A zero rate has no log; it is left out of the scale rather than breaking it.
 - `test_merged_state_maps_rows_align_with_labels(monkeypatch)` — Merged Figure 2: one row per modality; row labels sit at the vertical centre of that row's maps, the column
+- `test_market_share_figure_has_no_group_labels(monkeypatch)` — Figure 6 names the modalities themselves (CTA + CMR + PET); the Advanced/Traditional group words were dropped by the user 2026-12-27.
 
 **`test_app.py`**
 - `run_copy(pipeline_run, monkeypatch, isolated)` — A private copy of the synthetic run inside this test's RUNS_DIR (so tests can write conversations etc.).

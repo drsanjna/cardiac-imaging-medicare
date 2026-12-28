@@ -128,6 +128,7 @@ def aggregate_segments(df_detail):
     return kept
 
 
-def national_trend(df_agg):
-    """Total services by year × modality."""
-    return df_agg.groupby(['year', 'procedure_category'])['total_services'].sum().reset_index()
+def national_trend(df_detail):
+    """Total services by year × modality over every cardiac row, unknown RUCA included (only segment analyses drop it; user 2026-12-27)."""
+    return (df_detail.groupby(['year', 'procedure_category'])['Tot_Srvcs'].sum()
+            .rename('total_services').reset_index())

@@ -39,6 +39,31 @@ denominator changes pinned `real_data` numbers.
 approval of its proposed config entries (years, r grid, 1.04 threshold, bootstrap seed), item 1 settled first, then
 a commit whose hash is recorded in the plan before any H1 outcome is queried.
 
+### 12. Display-item citation order and uncited references (AHA minimum submission requirement 3)
+*Added 2026-12-27.* The journal requires references, figures and tables to be numbered in order of first mention.
+References were renumbered by first mention on 2026-12-27 (21 cited, now 1–21); five references were never cited in
+the text and sit at the end of the list as 22–26 flagged "[UNCITED — cite in text or delete]": GBD 2023 (old 1),
+Blankstein multisociety viewpoint 2022 (old 9), Mittal FFR-CT audit 2023 (old 11), Akingbade CMR disparities 2025
+(old 15), Fazlalizadeh RURAL imaging core 2024 (old 19). Decide: cite each or delete it.
+Figures are first mentioned in the order 1, 4, 5 (Methods, context procedures), 2, 3, 6; supplemental figures in the
+order S6, S1, S4, S2, S3, S5. Options: (A) renumber in the pipeline (`figures/catalog.py`, file names, legends,
+`pytest -m real_data` pins): 4→2, 5→3, 2→4, 3→5; S6→S1, S1→S2, S4→S3, S2→S4, S3→S5, S5→S6; or (B) keep the numbers
+and move the first mentions (drop "(Figures 4 and 5)" from Methods and move the TAVR/CACS/FFR context paragraph after
+the geographic-variation results; cite S1 before S6, S2–S3 before S4). Tables S1 and S2 are already in order.
+Also for submission: the doc still holds the cover letter, suggested reviewers and ICMJE statements between the title
+page and the abstract (separate submission items, not manuscript text), and pages are not numbered (Docs API cannot
+insert page-number fields; add via Insert → Page numbers before export).
+
+### 13. National volumes in Figure 1 drop unknown-RUCA services; Table 1 keeps them (decision needed)
+*Added 2026-12-27.* `claims.national_trend` is built from `aggregate_segments`, which drops rows with unknown RUCA
+before the national year × modality totals, so `national_volume_rates` (Figure 1, every national rate, the change
+summary, the manuscript text) is slightly below the territory-excluded total that Table 1 reports: 2024 CTA
+195,944 vs 196,120 (−176, 0.09%); CMR 52,829 vs 52,862 (−33). STUDY.md says unknown RUCA is dropped from segment
+analyses only, so Table 1 follows the stated method and Figure 1 does not. Fix: build the national trend from
+`df_detail` (all RUCA) — a one-line change that moves every pinned national volume and rate by ≤0.1% (`pytest -m
+real_data` pins must be updated with approval) and the manuscript's rounded volumes (195,900 → 196,100; 52,800 →
+52,900) and percentage changes must be regenerated. Until decided, the text keeps the Figure 1 numbers.
+
 ## Resolved
 
 ### 11. TAVR as procedures, structural CT in Figure 8, FFR / FFR-CT figure — resolved 2026-11-11
